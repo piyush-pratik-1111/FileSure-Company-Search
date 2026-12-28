@@ -1,9 +1,8 @@
 /**
  * Domain types matching the exact schema of data/companies.csv.
  * No fields are fabricated beyond the source CSV columns.
+ * State and status filter options are derived dynamically from the dataset.
  */
-
-export type CompanyStatus = 'Active' | 'Amalgamated' | 'Strike Off' | 'Under Liquidation';
 
 export interface CompanyRecord {
   /** Unique 21-character Indian CIN preserved verbatim as a string. */
@@ -28,8 +27,10 @@ export interface DatasetMeta {
   totalRecords: number;
   withOldName: number;
   duplicateNameCount: number;
+  normalizedDuplicateNameCount: number;
   duplicateOldNameCount: number;
   oldNameMatchesCurrentNameCount: number;
+  oldNameMatchesCurrentNameNormalizedCount: number;
   states: string[];
   statuses: string[];
   stateCounts: Record<string, number>;

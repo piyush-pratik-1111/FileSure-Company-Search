@@ -4,8 +4,10 @@
   "totalRecords": 600,
   "withOldName": 90,
   "duplicateNameCount": 132,
+  "normalizedDuplicateNameCount": 138,
   "duplicateOldNameCount": 4,
   "oldNameMatchesCurrentNameCount": 30,
+  "oldNameMatchesCurrentNameNormalizedCount": 53,
   "states": [
     "Delhi",
     "Gujarat",

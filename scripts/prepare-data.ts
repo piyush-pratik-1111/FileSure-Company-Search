@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import Papa from 'papaparse';
 import type { CompanyRecord, DatasetMeta } from '../src/types/company.ts';
 
@@ -15,7 +16,22 @@ const REQUIRED_COLUMNS = [
 ] as const;
 
 const CIN_REGEX = /^[UL]\d{5}[A-Z]{2}\d{4}[A-Z]{3}\d{6}$/;
-const ISO_DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+const ISO_DATE_REGEX = /^(\d{4})-(\d{2})-(\d{2})$/;
+const INTEGER_REGEX = /^\d+$/;
+
+/** Warning-only reference map of Indian CIN state codes observed in registry data. */
+const CIN_STATE_CODES: Record<string, string> = {
+  Delhi: 'DL',
+  Gujarat: 'GJ',
+  Karnataka: 'KA',
+  Kerala: 'KL',
+  Maharashtra: 'MH',
+  Rajasthan: 'RJ',
+  'Tamil Nadu': 'TN',
+  Telangana: 'TG',
+  'Uttar Pradesh': 'UP',
+  'West Bengal': 'WB',
+};
 
 export interface PrepareDataResult {
   records: CompanyRecord[];
@@ -29,6 +45,38 @@ function stripBom(input: string): string {
 
 function normalizeCell(value: string | undefined): string {
   return (value ?? '').replace(/\s+/g, ' ').trim();
+}
+
+function compareStringsDeterministic(a: string, b: string): number {
+  if (a < b) return -1;
+  if (a > b) return 1;
+  return 0;
+}
+
+/** Lightweight suffix & punctuation canonicalization used only for dataset collision metrics. */
+function canonicalizeForCollisionCheck(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/[()]/g, ' ')
+    .replace(/\bpvt\.?\s+ltd\.?\b/g, 'private limited')
+    .replace(/\bprivate\s+ltd\.?\b/g, 'private limited')
+    .replace(/\bltd\.?\b/g, 'limited')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function isValidIsoCalendarDate(value: string): boolean {
+  const match = ISO_DATE_REGEX.exec(value);
+  if (!match) return false;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return (
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
+  );
 }
 
 export function parseAndValidateCompaniesCsv(
@@ -65,6 +113,7 @@ export function parseAndValidateCompaniesCsv(
   const stateCounts: Record<string, number> = {};
   const statusCounts: Record<string, number> = {};
   const nameCounts = new Map<string, number>();
+  const normalizedNameCounts = new Map<string, number>();
   const oldNameCounts = new Map<string, number>();
   let minDate = '9999-99-99';
   let maxDate = '0000-00-00';
@@ -95,24 +144,37 @@ export function parseAndValidateCompaniesCsv(
     }
     seenIds.add(companyNumber);
 
-    if (!CIN_REGEX.test(companyNumber)) {
+    const isValidCin = CIN_REGEX.test(companyNumber);
+    if (!isValidCin) {
       warnings.push(`Row ${rowNum}: company_number ${companyNumber} does not match CIN format.`);
     }
 
-    if (!ISO_DATE_REGEX.test(incorporated) || Number.isNaN(Date.parse(incorporated))) {
+    if (!isValidIsoCalendarDate(incorporated)) {
       throw new Error(`Row ${rowNum}: invalid incorporated date: ${incorporated}`);
     }
 
-    const cinYear = companyNumber.slice(8, 12);
-    if (CIN_REGEX.test(companyNumber) && cinYear !== incorporated.slice(0, 4)) {
-      warnings.push(
-        `Row ${rowNum}: CIN year (${cinYear}) differs from incorporated year (${incorporated.slice(0, 4)}).`,
-      );
+    if (isValidCin) {
+      const cinStateCode = companyNumber.slice(6, 8);
+      const expectedStateCode = CIN_STATE_CODES[state];
+      if (expectedStateCode && cinStateCode !== expectedStateCode) {
+        warnings.push(
+          `Row ${rowNum}: CIN state code (${cinStateCode}) differs from ${state} (${expectedStateCode}).`,
+        );
+      }
+      const cinYear = companyNumber.slice(8, 12);
+      if (cinYear !== incorporated.slice(0, 4)) {
+        warnings.push(
+          `Row ${rowNum}: CIN year (${cinYear}) differs from incorporated year (${incorporated.slice(0, 4)}).`,
+        );
+      }
     }
 
+    if (!INTEGER_REGEX.test(rawCapital)) {
+      throw new Error(`Row ${rowNum}: paid_up_capital_inr must be a non-negative integer: ${rawCapital}`);
+    }
     const paidUpCapital = Number(rawCapital);
-    if (!Number.isFinite(paidUpCapital) || paidUpCapital < 0) {
-      throw new Error(`Row ${rowNum}: invalid paid_up_capital_inr: ${rawCapital}`);
+    if (!Number.isSafeInteger(paidUpCapital)) {
+      throw new Error(`Row ${rowNum}: paid_up_capital_inr exceeds safe integer range: ${rawCapital}`);
     }
 
     records.push({
@@ -128,6 +190,8 @@ export function parseAndValidateCompaniesCsv(
     stateCounts[state] = (stateCounts[state] ?? 0) + 1;
     statusCounts[status] = (statusCounts[status] ?? 0) + 1;
     nameCounts.set(name, (nameCounts.get(name) ?? 0) + 1);
+    const normalizedName = canonicalizeForCollisionCheck(name);
+    normalizedNameCounts.set(normalizedName, (normalizedNameCounts.get(normalizedName) ?? 0) + 1);
     if (oldName !== null) {
       withOldName += 1;
       oldNameCounts.set(oldName, (oldNameCounts.get(oldName) ?? 0) + 1);
@@ -139,19 +203,29 @@ export function parseAndValidateCompaniesCsv(
     if (paidUpCapital > maxCapital) maxCapital = paidUpCapital;
   }
 
-  // Deterministic ordering by unique company_number
-  records.sort((a, b) => a.company_number.localeCompare(b.company_number));
+  // Locale-independent deterministic ordering by unique company_number
+  records.sort((a, b) => compareStringsDeterministic(a.company_number, b.company_number));
 
   const currentNameLowerSet = new Set(records.map((r) => r.name.toLowerCase()));
+  const currentNameCanonicalSet = new Set(records.map((r) => canonicalizeForCollisionCheck(r.name)));
+
   const oldNameMatchesCurrentNameCount = records.filter(
     (r) => r.old_name !== null && currentNameLowerSet.has(r.old_name.toLowerCase()),
   ).length;
+  const oldNameMatchesCurrentNameNormalizedCount = records.filter(
+    (r) =>
+      r.old_name !== null &&
+      currentNameCanonicalSet.has(canonicalizeForCollisionCheck(r.old_name)),
+  ).length;
 
   const duplicateNameCount = [...nameCounts.values()].filter((count) => count > 1).length;
+  const normalizedDuplicateNameCount = [...normalizedNameCounts.values()].filter(
+    (count) => count > 1,
+  ).length;
   const duplicateOldNameCount = [...oldNameCounts.values()].filter((count) => count > 1).length;
 
-  const states = Object.keys(stateCounts).sort((a, b) => a.localeCompare(b));
-  const statuses = Object.keys(statusCounts).sort((a, b) => a.localeCompare(b));
+  const states = Object.keys(stateCounts).sort(compareStringsDeterministic);
+  const statuses = Object.keys(statusCounts).sort(compareStringsDeterministic);
 
   const meta: DatasetMeta = {
     sourceFile,
@@ -159,8 +233,10 @@ export function parseAndValidateCompaniesCsv(
     totalRecords: records.length,
     withOldName,
     duplicateNameCount,
+    normalizedDuplicateNameCount,
     duplicateOldNameCount,
     oldNameMatchesCurrentNameCount,
+    oldNameMatchesCurrentNameNormalizedCount,
     states,
     statuses,
     stateCounts: Object.fromEntries(states.map((s) => [s, stateCounts[s] ?? 0])),
@@ -194,9 +270,13 @@ function main(): void {
   console.log(`Processed ${meta.totalRecords} records from data/companies.csv`);
   console.log(`  SHA-256: ${meta.sourceSha256}`);
   console.log(`  With old_name: ${meta.withOldName}`);
-  console.log(`  Duplicate current names: ${meta.duplicateNameCount}`);
+  console.log(
+    `  Duplicate current names: ${meta.duplicateNameCount} exact / ${meta.normalizedDuplicateNameCount} normalized`,
+  );
   console.log(`  Duplicate former names: ${meta.duplicateOldNameCount}`);
-  console.log(`  old_name matching another current name: ${meta.oldNameMatchesCurrentNameCount}`);
+  console.log(
+    `  old_name matching another current name: ${meta.oldNameMatchesCurrentNameCount} raw / ${meta.oldNameMatchesCurrentNameNormalizedCount} suffix-normalized`,
+  );
   console.log(`  States (${meta.states.length}): ${meta.states.join(', ')}`);
   console.log(`  Statuses (${meta.statuses.length}): ${meta.statuses.join(', ')}`);
   if (warnings.length > 0) {
@@ -209,8 +289,9 @@ function main(): void {
   }
 }
 
+const currentFilePath = fileURLToPath(import.meta.url);
 const invokedDirectly =
-  process.argv[1] !== undefined && resolve(process.argv[1]) === resolve(import.meta.filename);
+  process.argv[1] !== undefined && resolve(process.argv[1]) === resolve(currentFilePath);
 
 if (invokedDirectly) {
   main();

@@ -31,7 +31,7 @@ No columns were invented or removed from the source CSV.
 - **Duplicate `company_number` values:** 0 (all 600 CINs are unique).
 - **CIN structure:**
   - Listing prefix: `U` (Unlisted) for all 600 records
-  - Entity type codes: `PTC` (Private Company) and `PLC` (Public Company)
+  - Entity type codes: `PTC` (Private Company: **506**), `PLC` (Public Company: **94**)
   - State codes match the `state` column on 600/600 records (0 mismatches)
   - Incorporation year in CIN (`company_number.slice(8, 12)`) matches `incorporated.slice(0, 4)` on 600/600 records (0 mismatches)
 
@@ -66,27 +66,31 @@ No columns were invented or removed from the source CSV.
 
 ## Key Data Quality & Search Findings
 
-1. **Duplicate registered names (132 distinct names repeat):**
+1. **Duplicate registered names (132 exact / 138 normalized):**
    - Multiple distinct legal entities share the exact same `name` (e.g., `Manthan Logistics Private Limited` × 5, `Kaveriya Trading Private Limited` × 5, `Devgiri Chemicals Private Limited` × 5, `Vasundhra Chemicals Private Limited` × 5).
+   - After normalizing `(India)` ↔ `India` and legal suffixes, unique current names drop from **424 → 417** and duplicate groups rise from **132 → 138**.
    - **Implication:** Deduplication must use `company_number`, never `name`. Result cards must display `company_number`, `state`, `incorporated`, `status`, and `paid_up_capital_inr` so users can tell identical companies apart.
 
 2. **Former names (`old_name`) formatting:**
    - 90 records have a single `old_name` (0 multi-value delimiters such as `;`, `|`, `/`, or `,`).
    - 35 of those 90 use the abbreviated suffix `Pvt Ltd`, 42 use `Private Limited`, and 13 use `Limited`.
-   - 4 `old_name` values appear on 2 records each (`Lotusfield Healthcare Pvt Ltd`, `Indrayani Healthcare Private Limited`, `Rangoliya Steels Private Limited`, `Aarohan Foods Pvt Ltd`).
-   - 0 records have `old_name === name`.
+   - 4 raw `old_name` values repeat (`Lotusfield Healthcare Pvt Ltd`, `Indrayani Healthcare Private Limited`, `Rangoliya Steels Private Limited`, `Aarohan Foods Pvt Ltd`). After suffix normalization, **5 groups** repeat (`Rangoliya Steels Private Limited` × 3, `Harbourly Electricals Private Limited` × 2, `Indrayani Healthcare Private Limited` × 2, `Lotusfield Healthcare Private Limited` × 2, `Aarohan Foods Private Limited` × 2).
+   - 0 records have `old_name === name` (exact or normalized).
 
-3. **Former-name / current-name collisions (30 records):**
-   - 30 records have an `old_name` that matches another company's current `name` (e.g., `U16488TG1997PTC100685` — `Manthan Logistics Private Limited` has `old_name` = `Harbourly Electricals Private Limited`).
-   - **Implication:** Exact current-name matches must outrank exact former-name matches, while both remain surfaced with clear match explanations.
+3. **Former-name / current-name collisions (30 raw / 53 suffix-normalized):**
+   - 30 records have a raw case-insensitive `old_name` matching another company's current `name`.
+   - **23 additional collisions** appear once `Pvt Ltd` → `Private Limited` and `(India)` → `India` are normalized (**53 total**, e.g., `U11134TN2000PTC130551` — `Westbrooke Textiles Private Limited` has `old_name` = `Quillon Packaging Pvt Ltd`).
+   - Ignoring `India` produces **64** collisions.
+   - **Implication:** Exact and suffix-normalized current-name matches must outrank former-name matches, while both remain surfaced with clear match explanations.
 
 4. **Punctuation & suffix variants:**
    - Across all 690 name strings (`name` + `old_name`), the only punctuation characters are `(` and `)`.
    - 20 current names use `(India)` in parentheses (e.g., `Girnar Infra (India) Limited`), while others use `India` without parentheses.
    - No ampersands (`&`), hyphens, slashes, commas, non-ASCII characters, or leading/trailing/repeated whitespace anomalies were found.
 
-5. **Compact vocabulary:**
-   - Only 43 unique whitespace tokens appear across all 690 name strings. This makes exact-token and suffix-normalized matching especially important for separating near-identical entities.
+5. **Compact combinatorial vocabulary:**
+   - Only **43 unique whitespace tokens** appear across all 690 name strings (**25 brand stems × 12 sectors** + optional `India`/`(India)` + legal suffix).
+   - **Ranking risk:** Generic Fuse.js matching over a tiny shared vocabulary risks returning high-noise matches when only sector/suffix tokens overlap. Phase 2 must weight brand-stem/distinctive tokens and query coverage heavily.
 
 ## Preprocessing & Integrity Verification
 

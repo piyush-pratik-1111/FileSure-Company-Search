@@ -53,3 +53,17 @@
 - **Rationale:** Eliminates XSS vectors and ensures screen-reader and keyboard usability from the start.
 - **Trade-offs:** Highlight mapping helper must handle normalized ranges carefully.
 - **Consequences:** Safe, accessible rendering across all browsers.
+
+## ADR-007: Portable Preprocessing, Strict Validation & Shared Config Trade-off
+
+- **Context:** Checkpoint 1 architectural audit identified Node 20.11+ coupling (`import.meta.filename`), a `Date.parse('2023-02-31')` calendar rollover gap, missing integer enforcement on `paid_up_capital_inr`, unused hardcoded `CompanyStatus` union, OS-dependent `localeCompare` sorting, raw-only `old_name` collision metrics, and `tsc -b` with `noEmit: true`.
+- **Decision:**
+  1. Use `fileURLToPath(import.meta.url)` for cross-version Node portability.
+  2. Enforce UTC calendar round-trip validation on ISO dates, `/^\d+$/` + `Number.isSafeInteger` on capital, warning-only CIN state-code checks, and code-unit deterministic sorting.
+  3. Remove hardcoded `CompanyStatus` literal union; keep `status: string` derived dynamically.
+  4. Track both raw (30) and suffix-normalized (53) `old_name` collisions and normalized duplicate names (138) in `dataset-meta.json`.
+  5. Use `tsc --noEmit` in `build` instead of `tsc -b` (no project references exist).
+- **Alternatives considered:** Splitting into separate `tsconfig.app.json` and `tsconfig.node.json` files.
+- **Rationale:** Keeping one strict `tsconfig.json` avoids unnecessary config duplication for a small two-day project; architectural boundary discipline (`src/lib/search/` uses zero React/DOM/Node imports) is enforced via review and Vitest isolation.
+- **Trade-offs:** TypeScript alone will not prevent an accidental `node:*` import inside `src/` until/unless split.
+- **Consequences:** Stronger dataset integrity guarantees, reproducible output across OSes/Node versions, and accurate collision metrics feeding Phase 2 ranking design.

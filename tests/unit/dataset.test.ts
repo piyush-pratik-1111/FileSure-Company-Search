@@ -14,6 +14,10 @@ describe('dataset preprocessing & integrity', () => {
     expect(result.records).toHaveLength(600);
     expect(result.warnings).toHaveLength(0);
     expect(result.meta.withOldName).toBe(90);
+    expect(result.meta.duplicateNameCount).toBe(132);
+    expect(result.meta.normalizedDuplicateNameCount).toBe(138);
+    expect(result.meta.oldNameMatchesCurrentNameCount).toBe(30);
+    expect(result.meta.oldNameMatchesCurrentNameNormalizedCount).toBe(53);
     expect(result.meta.states).toHaveLength(10);
     expect(result.meta.statuses).toHaveLength(4);
     expect(result.meta.sourceSha256).toBe(
@@ -62,5 +66,44 @@ describe('dataset preprocessing & integrity', () => {
     expect(() => parseAndValidateCompaniesCsv(Buffer.from(sample, 'utf8'))).toThrow(
       /missing required column/i,
     );
+  });
+
+  it('rejects impossible calendar dates that Date.parse would silently roll over', () => {
+    const sample =
+      'company_number,name,old_name,state,incorporated,status,paid_up_capital_inr\n' +
+      'U12345MH2023PTC000001,Alpha Private Limited,,Maharashtra,2023-02-31,Active,1000000\n';
+    expect(() => parseAndValidateCompaniesCsv(Buffer.from(sample, 'utf8'))).toThrow(
+      /invalid incorporated date/i,
+    );
+  });
+
+  it('rejects non-integer paid_up_capital_inr values', () => {
+    const sample =
+      'company_number,name,old_name,state,incorporated,status,paid_up_capital_inr\n' +
+      'U12345MH2023PTC000001,Alpha Private Limited,,Maharashtra,2023-02-15,Active,1000.5\n';
+    expect(() => parseAndValidateCompaniesCsv(Buffer.from(sample, 'utf8'))).toThrow(
+      /non-negative integer/i,
+    );
+  });
+
+  it('warns when CIN state code disagrees with state column without dropping record', () => {
+    const sample =
+      'company_number,name,old_name,state,incorporated,status,paid_up_capital_inr\n' +
+      'U12345DL2023PTC000001,Alpha Private Limited,,Maharashtra,2023-02-15,Active,1000000\n';
+    const result = parseAndValidateCompaniesCsv(Buffer.from(sample, 'utf8'));
+
+    expect(result.records).toHaveLength(1);
+    expect(result.warnings.some((w) => /CIN state code/i.test(w))).toBe(true);
+  });
+
+  it('produces identical output ordering regardless of CSV row order', () => {
+    const rowA = 'U12345MH2020PTC000002,Beta Private Limited,,Maharashtra,2020-01-15,Active,1000000';
+    const rowB = 'U12345MH2020PTC000001,Alpha Private Limited,,Maharashtra,2020-01-15,Active,1000000';
+    const header = 'company_number,name,old_name,state,incorporated,status,paid_up_capital_inr\n';
+    const res1 = parseAndValidateCompaniesCsv(Buffer.from(`${header}${rowA}\n${rowB}\n`, 'utf8'));
+    const res2 = parseAndValidateCompaniesCsv(Buffer.from(`${header}${rowB}\n${rowA}\n`, 'utf8'));
+
+    expect(res1.records).toEqual(res2.records);
+    expect(res1.records[0]?.company_number).toBe('U12345MH2020PTC000001');
   });
 });

@@ -30,4 +30,32 @@ Truthful, chronological record of actual development instructions, AI-proposed d
   - `npm run build`: exited 0 (`dist/index.html` 0.64 kB, CSS 10.71 kB, JS 225.78 kB).
   - Issues encountered & resolved during Phase 1: initial inline `node -e` CSV inspection failed due to PowerShell quote escaping (replaced with clean scratch script); `npm install` on npm 12 emitted a warning that `esbuild` postinstall scripts were blocked by `allowScripts`, though `tsx`, `vitest`, and `vite build` all executed cleanly.
 - **Actual outcome:** Phase 0 and Phase 1 complete with zero validation warnings, passing typecheck/lint/tests/build. Manual browser verification has not yet been performed.
-- **Related Git commit:** Two initial commits created upon completing Phase 1 (see `git log --oneline`).
+- **Related Git commit:** `a1496b9`, `fcb197a`
+
+---
+
+## Entry 2 — Checkpoint 1 Architecture Audit & Hardening
+
+- **Date and checkpoint:** 2026-12-28 — **Checkpoint 1 Review** (Architecture & Dataset Integrity)
+- **User instruction:** "Act as a senior software architect. Audit the current implementation against the original assignment. Identify unnecessary complexity, incorrect assumptions, data integrity issues, ranking weaknesses and architectural risks. Fix justified issues without removing required functionality. Document the actual findings and decisions."
+- **Problem or objective:** Critically review Phase 0/1 code, data assumptions, types, build pipeline, and Phase 2 ranking risks before starting search engine implementation.
+- **AI-proposed solution (Audit Findings & Fixes):**
+  1. **Node compatibility risk (`scripts/prepare-data.ts`):** `import.meta.filename` fails on Node < 20.11 → replaced with `fileURLToPath(import.meta.url)`.
+  2. **Silent invalid date rollover (`scripts/prepare-data.ts`):** `Date.parse('2023-02-31')` returns a valid timestamp in V8 → replaced with UTC calendar round-trip check.
+  3. **Capital integer validation gap (`scripts/prepare-data.ts`):** `Number()` allowed decimals/scientific notation → added `/^\d+$/` and `Number.isSafeInteger` checks.
+  4. **CIN state-code consistency (`scripts/prepare-data.ts`):** Added warning-only check comparing CIN state code vs `state` column (never drops records).
+  5. **OS-dependent sorting (`scripts/prepare-data.ts`):** Replaced `localeCompare` with deterministic code-unit comparison.
+  6. **Undercounted `old_name` collisions (Major discovery!):** Raw case-insensitive comparison reported 30 collisions; normalizing `Pvt Ltd` → `Private Limited` and `(India)` → `India` revealed **53 total collisions (+23 hidden!)** and raised duplicate current-name groups from 132 → 138 (and former-name duplicate groups from 4 → 5). Verified `PTC` = 506, `PLC` = 94, and exact 25 brand stems × 12 sectors vocabulary. Added `normalizedDuplicateNameCount` and `oldNameMatchesCurrentNameNormalizedCount` to `DatasetMeta` and `docs/DATASET.md`.
+  7. **Unused hardcoded status union (`src/types/company.ts`):** Removed unused `CompanyStatus` literal union to avoid contradicting dynamic filter derivation.
+  8. **Build script mismatch (`package.json`):** Switched `tsc -b` to `tsc --noEmit` (no project references exist; `noEmit: true` is configured).
+  9. **Documented non-blocking risks:** Single `tsconfig.json` shares DOM/Node globals (ADR-007 tradeoff); compact 43-token vocabulary creates high false-positive risk for naive Fuse.js scoring in Phase 2; root duplicate `companies.csv` remains untouched outside Git pending user preference.
+- **Human feedback or decision:** Human requested the senior architect audit. Explicit authorization to proceed to Phase 2 is *still pending*.
+- **Changes implemented:** Updated `src/types/company.ts`, `scripts/prepare-data.ts`, `package.json`, `tests/unit/dataset.test.ts` (expanded from 5 → 9 unit tests), `docs/DATASET.md`, `docs/DECISIONS.md` (added ADR-007), and regenerated `src/data/dataset-meta.json`.
+- **Verification performed (automated):**
+  - `npm run prepare:data`: 600 records processed, 90 with `old_name`, 132 exact / 138 normalized duplicate current names, 4 duplicate raw former names, 30 raw / 53 suffix-normalized `old_name` collisions, 0 validation warnings.
+  - `npm run typecheck`: exited 0.
+  - `npm run lint`: exited 0.
+  - `npm run test:unit`: **9/9 tests passed** in `tests/unit/dataset.test.ts` (21ms).
+  - `npm run build`: exited 0 (`dist/index.html` 0.64 kB, CSS 10.74 kB, JS 225.78 kB).
+- **Actual outcome:** All justified Checkpoint 1 architecture and data integrity issues fixed without removing required functionality. Note: `companies.json` kept pretty-printed (zero production size penalty after Vite bundling, cleaner Git diffs).
+- **Related Git commit:** Committed as `fix: harden dataset validation and document Checkpoint 1 audit` (see `git log --oneline`).

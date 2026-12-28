@@ -1,0 +1,88 @@
+# PLAN.md — FileSure Company Search
+
+Two-day execution plan organized sequentially with four mandatory human-review checkpoints.
+
+## Status Summary
+
+| Phase | Scope | Status | Checkpoint |
+|---|---|---|---|
+| Phase 0 | Dataset inspection and planning | Completed | — |
+| Phase 1 | Project foundation & data pipeline | Completed (awaiting review) | **Checkpoint 1 (STOPPED)** |
+| Phase 2 | Hybrid search engine & benchmark | Pending | Checkpoint 2 |
+| Phase 3 | Responsive frontend UI & URL sync | Pending | — |
+| Phase 4 | Edge cases, accessibility & mobile polish | Pending | Checkpoint 3 |
+| Phase 5 | QA, Playwright E2E, perf & lint | Pending | — |
+| Phase 6 | Documentation, screenshots & deployment | Pending | Checkpoint 4 |
+
+---
+
+## Phase 0 — Dataset Inspection and Planning (Done)
+
+- [x] Inspect workspace and toolchain (`node v24.15.0`, `npm 12.0.2`, `git 2.49.0`).
+- [x] Preserve original `companies.csv` (61,117 bytes, SHA-256 `fad7d590ec092e0fd3c67a2cd499b39f7e7a84906cfc5357fde6277b1a572e09`) in `data/companies.csv`.
+- [x] Analyze schema, distributions, duplicates, punctuation, suffixes, CIN structure, and edge cases.
+- [x] Create `AGENTS.md`, `PLAN.md`, `docs/DATASET.md`, `docs/DECISIONS.md`, and `docs/AI_STEERING.md`.
+
+## Phase 1 — Project Foundation (Completed — Checkpoint 1)
+
+- [x] Initialize Git repository and baseline tooling (`package.json`, TypeScript strict, Vite, Tailwind CSS, ESLint, Prettier, Vitest).
+- [x] Define shared domain types (`src/types/company.ts`).
+- [x] Implement deterministic CSV preprocessing script (`scripts/prepare-data.ts`) using Papa Parse.
+- [x] Generate `src/data/companies.json` and `src/data/dataset-meta.json`.
+- [x] Write initial dataset integrity & preprocessing unit tests (`tests/unit/dataset.test.ts`).
+- [x] Create minimal app shell (`src/App.tsx`, `src/main.tsx`, `src/styles/index.css`) verifying build & dev server.
+- [x] Run `prepare:data`, `typecheck`, `lint`, `test:unit`, and `build`.
+- [x] Commit Phase 0/1 milestones and stop for **Human Review Checkpoint 1**.
+
+## Phase 2 — Search Engine Implementation (Pending)
+
+- [ ] `src/lib/search/normalize.ts` — case, whitespace, Unicode, punctuation (`(India)`/`India`), legal suffix equivalences.
+- [ ] `src/lib/search/similarity.ts` — Damerau-Levenshtein edit distance & token similarity helpers.
+- [ ] `src/lib/search/filters.ts` — state/status dynamic filtering & validation.
+- [ ] `src/lib/search/index.ts` — one-time Fuse.js + exact lookup maps builder.
+- [ ] `src/lib/search/rank.ts` — hybrid deterministic + fuzzy ranking & explainability metadata.
+- [ ] `src/lib/search/suggestions.ts` — conservative "did you mean" candidates.
+- [ ] Unit tests covering exact, former-name, CIN, partial, prefix, multi-token, reordered, typo, transposition, collision, duplicate-name, filter, and edge cases.
+- [ ] Reproducible benchmark (`scripts/benchmark-search.ts`) with tuning & evaluation splits and `docs/SEARCH_QUALITY.md`.
+- [ ] Stop for **Human Review Checkpoint 2**.
+
+## Phase 3 — User Interface Implementation (Pending)
+
+- [ ] FileSure-inspired clean design tokens (navy/teal accents, neutral surfaces, Inter font fallback).
+- [ ] Header, hero search form, example queries derived from real dataset.
+- [ ] State & status filter controls + active filter chips + clear actions.
+- [ ] Result cards displaying name, CIN (with copy action), state, status badge (text + icon), incorporation date, paid-up capital (INR), and former name when relevant.
+- [ ] Match explanation badges and safe React-node text highlighting.
+- [ ] Relevance & alphabetical sorting, pagination/load-more.
+- [ ] URL query parameter sync (`q`, `state`, `status`, `sort`) with back/forward support.
+
+## Phase 4 — Edge Cases, Responsiveness & Accessibility (Pending)
+
+- [ ] Initial empty state with Browse All and real example queries.
+- [ ] No-results vs filtered-out no-results states with recovery actions.
+- [ ] Conservative clickable "Did you mean" suggestions.
+- [ ] Query length limit (200 chars), whitespace-only, special/Unicode chars, pasted text.
+- [ ] Responsive verification across 320, 375, 390, 768, 1024, 1440 px.
+- [ ] WCAG 2.2 AA review: labels, focus styles, live region announcements, contrast, reduced motion.
+- [ ] Stop for **Human Review Checkpoint 3**.
+
+## Phase 5 — Quality Assurance & Optimization (Pending)
+
+- [ ] Full unit + integration test suites.
+- [ ] Playwright E2E tests (desktop + mobile + keyboard + shareable URLs + prod build).
+- [ ] Final benchmark run and search latency profiling (< 50 ms target).
+- [ ] Accessibility audit, console error check, `typecheck`, `lint`, `build`.
+
+## Phase 6 — Documentation & Deployment (Pending)
+
+- [ ] Complete `README.md`, `docs/ARCHITECTURE.md` (with Mermaid), `docs/TEST_REPORT.md`.
+- [ ] Capture genuine screenshots in `screenshots/`.
+- [ ] Two-minute demo script using real dataset examples.
+- [ ] Prepare Vercel configuration & deploy (or provide exact steps if auth unavailable).
+- [ ] Stop for **Human Review Checkpoint 4**.
+
+---
+
+## Remaining Work / Open Questions
+
+- Checkpoint 1 review items: confirm schema/data model, project layout, preprocessing invariants, and dependency choices before starting Phase 2.

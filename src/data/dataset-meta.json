@@ -1,0 +1,53 @@
+{
+  "sourceFile": "data/companies.csv",
+  "sourceSha256": "fad7d590ec092e0fd3c67a2cd499b39f7e7a84906cfc5357fde6277b1a572e09",
+  "totalRecords": 600,
+  "withOldName": 90,
+  "duplicateNameCount": 132,
+  "duplicateOldNameCount": 4,
+  "oldNameMatchesCurrentNameCount": 30,
+  "states": [
+    "Delhi",
+    "Gujarat",
+    "Karnataka",
+    "Kerala",
+    "Maharashtra",
+    "Rajasthan",
+    "Tamil Nadu",
+    "Telangana",
+    "Uttar Pradesh",
+    "West Bengal"
+  ],
+  "statuses": [
+    "Active",
+    "Amalgamated",
+    "Strike Off",
+    "Under Liquidation"
+  ],
+  "stateCounts": {
+    "Delhi": 70,
+    "Gujarat": 67,
+    "Karnataka": 62,
+    "Kerala": 52,
+    "Maharashtra": 60,
+    "Rajasthan": 65,
+    "Tamil Nadu": 52,
+    "Telangana": 45,
+    "Uttar Pradesh": 70,
+    "West Bengal": 57
+  },
+  "statusCounts": {
+    "Active": 339,
+    "Amalgamated": 91,
+    "Strike Off": 85,
+    "Under Liquidation": 85
+  },
+  "incorporatedRange": {
+    "min": "1985-01-05",
+    "max": "2024-12-17"
+  },
+  "paidUpCapitalRange": {
+    "min": 200000,
+    "max": 49900000
+  }
+}

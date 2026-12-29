@@ -4,15 +4,15 @@ Two-day execution plan organized sequentially with four mandatory human-review c
 
 ## Status Summary
 
-| Phase   | Scope                                     | Status                           | Checkpoint                  |
-| ------- | ----------------------------------------- | -------------------------------- | --------------------------- |
-| Phase 0 | Dataset inspection and planning           | Completed                        | —                           |
-| Phase 1 | Project foundation & data pipeline        | Completed (approved)             | **Checkpoint 1 (approved)** |
-| Phase 2 | Hybrid search engine & benchmark          | Completed (approved)             | **Checkpoint 2 (approved)** |
-| Phase 3 | Responsive frontend UI & URL sync         | Completed (approved)             | —                           |
-| Phase 4 | Edge cases, accessibility & mobile polish | Completed (approved)             | **Checkpoint 3 (approved)** |
-| Phase 5 | QA, Playwright E2E, perf & lint           | Completed                        | —                           |
-| Phase 6 | Documentation, screenshots & deployment   | Release-ready (awaiting publish) | **Checkpoint 4 (complete)** |
+| Phase   | Scope                                     | Status                    | Checkpoint                  |
+| ------- | ----------------------------------------- | ------------------------- | --------------------------- |
+| Phase 0 | Dataset inspection and planning           | Completed                 | —                           |
+| Phase 1 | Project foundation & data pipeline        | Completed (approved)      | **Checkpoint 1 (approved)** |
+| Phase 2 | Hybrid search engine & benchmark          | Completed (approved)      | **Checkpoint 2 (approved)** |
+| Phase 3 | Responsive frontend UI & URL sync         | Completed (approved)      | —                           |
+| Phase 4 | Edge cases, accessibility & mobile polish | Completed (approved)      | **Checkpoint 3 (approved)** |
+| Phase 5 | QA, Playwright E2E, perf & lint           | Completed                 | —                           |
+| Phase 6 | Documentation, screenshots & deployment   | Completed & live-verified | **Final Checkpoint (PASS)** |
 
 ---
 
@@ -85,11 +85,12 @@ Two-day execution plan organized sequentially with four mandatory human-review c
 - [x] Update `docs/AI_STEERING.md` truthfully.
 - [x] Final release engineering: `@axe-core/playwright` (`18/18` passing, `0` violations), Lighthouse (`100` A11y / `100` Best Practices / `100` SEO), cross-filtered facet counts, lazy engine init, duplicate root CSV removed, `.gitignore` hardened.
 - [x] Human acceptance testing completed manually on Brave browser (functionality, responsive `320px`–`1440px`, UI/UX, keyboard navigation, browser behaviour — zero issues reported).
-- [ ] Publish to GitHub & deploy to Vercel (manual step requiring user account authorization).
+- [x] Publish to GitHub (`https://github.com/piyush-pratik-1111/FileSure-Company-Search`) & deploy to Vercel (`https://file-sure-company-search-ebon.vercel.app/`).
+- [x] Live production verification: HTTP `200`, `0` errors, all `14` functional flows, `6` viewports (`320`–`1440px`), `9/9` axe-core audits (`0` violations), Lighthouse Desktop median `100/100/100/100` & Mobile median `96/100/100/100`.
 - [x] Stop for **Human Review Checkpoint 4**.
 
 ---
 
 ## Remaining Work / Open Questions
 
-- Push `main` to GitHub, import repository in Vercel, verify live URL, and run post-deploy Lighthouse/PageSpeed Insights check.
+- None — application is live, verified, and submission-ready.

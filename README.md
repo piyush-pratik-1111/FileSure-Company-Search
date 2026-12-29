@@ -4,7 +4,11 @@ Client-side company search application built for the FileSure internship selecti
 
 Designed for Chartered Accountants, lawyers, business owners, and compliance professionals who need to find entities reliably despite typos, abbreviations, former names, or duplicate registered names.
 
-> **Live deployment:** _Pending manual Vercel deployment_ (see [Deployment](#deployment) below — `vercel.json` is preconfigured, no live URL is claimed until deployed and verified).
+> **Live Demo:** **[https://file-sure-company-search-ebon.vercel.app/](https://file-sure-company-search-ebon.vercel.app/)**  
+> **GitHub Repository:** [https://github.com/piyush-pratik-1111/FileSure-Company-Search](https://github.com/piyush-pratik-1111/FileSure-Company-Search)
+
+**Production Lighthouse (median of 3 runs):** Desktop **`100 / 100 / 100 / 100`** (`LCP 246 ms`, `TBT 0 ms`, `CLS 0`) · Mobile **`96 / 100 / 100 / 100`** (`LCP 932 ms`, `TBT 217 ms`, `CLS 0`).  
+**Verification:** `51/51` Vitest unit & integration tests · `18/18` Playwright E2E & `@axe-core/playwright` WCAG 2.2 AA suites · `100.0%` Top-5 / `0.0%` FP search benchmark (`avg 16.88 ms`).
 
 ---
 
@@ -25,15 +29,23 @@ Designed for Chartered Accountants, lawyers, business owners, and compliance pro
 
 ## Screenshots
 
-Captured directly from the production build via `npm run capture:screenshots` into [`screenshots/`](screenshots/):
+Captured directly from the production build via `npm run capture:screenshots`:
 
-- [01-initial-desktop.png](screenshots/01-initial-desktop.png) — Initial welcome state (`1440×900`)
-- [02-exact-search.png](screenshots/02-exact-search.png) — Exact CIN search (`U63241UP2023PTC100000`)
-- [03-misspelled-search.png](screenshots/03-misspelled-search.png) — Misspelled search (`Chnadika Textiles`)
-- [04-former-name-match.png](screenshots/04-former-name-match.png) — Former-name match (`Everline Foods Pvt Ltd`)
-- [05-filtered-results.png](screenshots/05-filtered-results.png) — Filtered results (`Manthan Logistics` + `Karnataka`)
-- [06-no-results-state.png](screenshots/06-no-results-state.png) — No-results recovery with suggestion (`Bluepeak Trading Mumbai`)
-- [07-mobile-layout.png](screenshots/07-mobile-layout.png) — Mobile layout (`390×844`)
+|              Initial Welcome (`1440×900`)              |            Exact CIN Search (`1440×900`)             |
+| :----------------------------------------------------: | :--------------------------------------------------: |
+| ![Initial Welcome](screenshots/01-initial-desktop.png) | ![Exact CIN Search](screenshots/02-exact-search.png) |
+
+|          Misspelled Search (`Chnadika Textiles`)           |        Former-Name Match (`Everline Foods Pvt Ltd`)        |
+| :--------------------------------------------------------: | :--------------------------------------------------------: |
+| ![Misspelled Search](screenshots/03-misspelled-search.png) | ![Former-Name Match](screenshots/04-former-name-match.png) |
+
+|   Filtered Results (`Manthan Logistics` + `Karnataka`)   |       No-Results Recovery (`Bluepeak Trading Mumbai`)       |
+| :------------------------------------------------------: | :---------------------------------------------------------: |
+| ![Filtered Results](screenshots/05-filtered-results.png) | ![No-Results Recovery](screenshots/06-no-results-state.png) |
+
+**Mobile Layout (`390×844`):**
+
+<img src="screenshots/07-mobile-layout.png" alt="Mobile Layout" width="320" />
 
 ---
 
@@ -153,7 +165,7 @@ npm run capture:screenshots
 - Dataset records are fictional and small (600 entities); larger multi-million-row registries would require server-side indexing.
 - No phonetic matching (e.g., `ph` ↔ `f` multi-edit errors) to avoid extra false positives on the compact 43-token vocabulary.
 - Very short (3–4 char) brand stems cap edit distance at `1` to suppress noise.
-- Local Lighthouse Performance scores (`66` mobile / `76` desktop) were measured under local Windows CPU load (`Unattributable` main-thread overhead); Accessibility, Best Practices, and SEO all scored **`100`** (`CLS: 0`). Re-run Lighthouse against the live Vercel URL post-deployment.
+- Mobile Lighthouse Run 1 recorded a cold-run TBT spike (`69` / `3,211 ms`), whereas Runs 2 and 3 scored `96` (`217 ms`) and `100` (`85 ms`), yielding a median of **`96`** (`100` desktop across all 3 runs).
 
 ---
 

@@ -274,4 +274,21 @@ Truthful, chronological record of actual development instructions, AI-proposed d
   - UI/UX evaluation: Passed (reported working correctly)
   - Keyboard navigation & browser behaviour testing: Passed (reported working correctly)
 - **Actual outcome:** Human acceptance testing passed with no reported defects. Repository is clean and ready for GitHub publishing and Vercel deployment.
-- **Related Git commit:** `docs: record human acceptance testing on Brave browser`
+- **Related Git commit:** `abb956a`
+
+---
+
+## Entry 11 — Final Checkpoint: Live Production Verification
+
+- **Date and checkpoint:** 2026-12-29 — Final Checkpoint (Live Production Verification)
+- **User instruction:** Verify the live Vercel deployment (`https://file-sure-company-search-ebon.vercel.app/`) end-to-end with browser automation, 6 responsive viewports, axe-core audits, 3× mobile + 3× desktop Lighthouse runs, final local checks, updated docs, independent rubric evaluation, and push verified final docs commit.
+- **Verification performed (live production + local):**
+  - Public Vercel URL returned HTTP `200` with `0` console errors, `0` page errors, and `0` failed requests.
+  - All 14 live functional checks passed (exact, partial, typo, former-name, duplicate disambiguation, context-aware `Karnataka (1)`, combined filter, exact CIN + Copy + reload, Back/Forward, sort + pagination, no-results recovery, invalid `@@@`, `240 → 200` clamp, keyboard skip link).
+  - Zero horizontal overflow across all 6 viewports (`320`, `375`, `390`, `768`, `1024`, `1440px`).
+  - `@axe-core/playwright` WCAG 2.2 AA: **0 violations** across 9 live states (6 desktop + 3 mobile).
+  - Lighthouse production medians (3 runs each): Desktop **`100 / 100 / 100 / 100`** (`FCP/LCP 246 ms`, `CLS 0`, `TBT 0 ms`) · Mobile **`96 / 100 / 100 / 100`** (`FCP/LCP 932 ms`, `CLS 0`, `TBT 217 ms`, up from local `66`/`76`).
+  - Local checks: `format:check`, `typecheck`, `lint`, `test` (`51/51`), `benchmark` (`Top-5 100.0%`, `FP 0.0%`, avg `16.88 ms`), `build`, and `playwright` (`18/18`) all passed.
+- **Changes implemented:** Documentation updates only (`README.md`, `docs/TEST_REPORT.md`, `docs/DEMO_SCRIPT.md`, `docs/AI_STEERING.md`, `PLAN.md`). Zero application source-code changes required.
+- **Actual outcome:** Production deployment is live, verified, fast, accessible, and submission-ready.
+- **Related Git commit:** `docs: verify live production deployment and update final metrics`

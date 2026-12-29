@@ -99,3 +99,54 @@ All 6 specs passed on both `desktop-chromium` (`1440×900`) and `mobile-chromium
   - Browser behaviour testing
 - **Reported outcome:** Everything is working correctly; no issues encountered.
 - **Code changes requested:** None (documentation-only update recorded).
+
+---
+
+## 8. Live Production Verification (`https://file-sure-company-search-ebon.vercel.app/`)
+
+Date: **2026-12-29** · Automated Playwright + `@axe-core/playwright` + 3× Lighthouse per profile against the public Vercel deployment.
+
+### 8.1 Functional & Browser Health Checks
+
+- **Public HTTP status:** `200` (no authentication required)
+- **Console errors / Page errors / Failed requests:** `0` / `0` / `0`
+- **Verified flows (all PASS):** Exact name (`Manthan Logistics Private Limited`, 8 hits incl. normalized), partial (`Chandika Text`), transposition typo (`Chnadika Textiles`), former name (`Everline Foods Pvt Ltd` → `Quillon Agro India Private Limited`), duplicate-name disambiguation (`Shared name` badge + `Karnataka (1)` context-aware facet), combined filter (`Karnataka` + `Active` → `1`), exact CIN (`U63241UP2023PTC100000`) + Copy (`Copied`) + reload persistence, filtered-out recovery + Back/Forward navigation, sorting (A–Z ↔ Z–A) + pagination (`Page 1 of 30` → `Page 2 of 30`), no-results recovery (`Bluepeak Trading Mumbai` → `Did you mean: Bluepeak`), invalid input (`@@@`), over-long URL query (`240` → `200` chars with banner), keyboard skip link (`Skip to search input`).
+
+### 8.2 Responsive Overflow Matrix (Live Production)
+
+| Viewport   | `scrollWidth` | `innerWidth` | Horizontal Overflow | Header Height |
+| ---------- | ------------: | -----------: | ------------------- | ------------: |
+| `320×844`  |           320 |          320 | No                  |         61 px |
+| `375×844`  |           375 |          375 | No                  |         61 px |
+| `390×844`  |           390 |          390 | No                  |         61 px |
+| `768×900`  |           768 |          768 | No                  |         61 px |
+| `1024×900` |          1024 |         1024 | No                  |         61 px |
+| `1440×900` |          1440 |         1440 | No                  |         61 px |
+
+### 8.3 Live `@axe-core/playwright` WCAG 2.2 AA Audits
+
+- Desktop (`initial`, `former-name`, `filtered-results`, `filtered-out`, `no-results`, `invalid`): **0 violations (6/6 states)**
+- Mobile (`initial`, `former-name`, `no-results`): **0 violations (3/3 states)**
+
+### 8.4 Production Lighthouse Scores (3 Runs per Profile)
+
+| Profile     | Run 1                 | Run 2                 | Run 3                 | **Median (P / A / BP / SEO)** | Median FCP / LCP    | Median CLS | Median TBT |
+| ----------- | --------------------- | --------------------- | --------------------- | ----------------------------- | ------------------- | ---------: | ---------: |
+| **Desktop** | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 | **100 / 100 / 100 / 100**     | **246 ms / 246 ms** |      **0** |   **0 ms** |
+| **Mobile**  | 69 / 100 / 100 / 100  | 96 / 100 / 100 / 100  | 100 / 100 / 100 / 100 | **96 / 100 / 100 / 100**      | **932 ms / 932 ms** |      **0** | **217 ms** |
+
+**Comparison vs prior local preview:**
+
+- Desktop Performance: `76` → **`100` (+24 pts; TBT `490 ms → 0 ms`, LCP `0.9 s → 0.25 s`)**
+- Mobile Performance: `66` → **`96` median (+30 pts; TBT `4,560 ms → 217 ms`, LCP `1.5 s → 0.93 s`)**
+- Mobile Run 1 (`69` / `TBT 3,211 ms`) was a cold headless-Chrome outlier; Runs 2 & 3 measured `TBT 217 ms` and `85 ms`.
+
+### 8.5 Final Local Repository Verification (Same Commit)
+
+- `npm run format:check`: **PASS**
+- `npm run typecheck`: **PASS**
+- `npm run lint`: **PASS**
+- `npm run test`: **51/51 passed** (`dataset`: 9, `search`: 30, `app`: 12)
+- `npm run benchmark`: Eval Top-1 **`91.6%`**, Top-5 **`100.0%`**, MRR **`0.950`**, FP **`0.0%`**, avg **`16.88 ms`** / p95 **`31.34 ms`**
+- `npm run build`: **PASS** (`index.html` `0.70 kB`, CSS `26.23 kB / 6.27 kB gz`, JS `437.23 kB / 113.34 kB gz`)
+- `npx playwright test --workers=2`: **18/18 passed** (25.9s)

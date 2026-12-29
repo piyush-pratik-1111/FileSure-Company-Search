@@ -16,7 +16,7 @@
     "test:unit": "vitest run tests/unit",
     "test:integration": "vitest run tests/integration",
     "test:e2e": "echo \"Playwright E2E tests will be configured in Phase 5.\"",
-    "benchmark": "echo \"Search benchmark will be implemented in Phase 2.\""
+    "benchmark": "tsx scripts/benchmark-search.ts"
   },
   "dependencies": {
     "fuse.js": "^7.1.0",

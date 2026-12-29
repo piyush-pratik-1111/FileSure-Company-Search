@@ -7,8 +7,8 @@ Two-day execution plan organized sequentially with four mandatory human-review c
 | Phase | Scope | Status | Checkpoint |
 |---|---|---|---|
 | Phase 0 | Dataset inspection and planning | Completed | — |
-| Phase 1 | Project foundation & data pipeline | Completed (awaiting review) | **Checkpoint 1 (STOPPED)** |
-| Phase 2 | Hybrid search engine & benchmark | Pending | Checkpoint 2 |
+| Phase 1 | Project foundation & data pipeline | Completed (approved) | **Checkpoint 1 (approved)** |
+| Phase 2 | Hybrid search engine & benchmark | Completed (awaiting review) | **Checkpoint 2 (STOPPED)** |
 | Phase 3 | Responsive frontend UI & URL sync | Pending | — |
 | Phase 4 | Edge cases, accessibility & mobile polish | Pending | Checkpoint 3 |
 | Phase 5 | QA, Playwright E2E, perf & lint | Pending | — |
@@ -34,17 +34,19 @@ Two-day execution plan organized sequentially with four mandatory human-review c
 - [x] Run `prepare:data`, `typecheck`, `lint`, `test:unit`, and `build`.
 - [x] Commit Phase 0/1 milestones and stop for **Human Review Checkpoint 1**.
 
-## Phase 2 — Search Engine Implementation (Pending)
+## Phase 2 — Search Engine Implementation (Completed — Checkpoint 2)
 
-- [ ] `src/lib/search/normalize.ts` — case, whitespace, Unicode, punctuation (`(India)`/`India`), legal suffix equivalences.
-- [ ] `src/lib/search/similarity.ts` — Damerau-Levenshtein edit distance & token similarity helpers.
-- [ ] `src/lib/search/filters.ts` — state/status dynamic filtering & validation.
-- [ ] `src/lib/search/index.ts` — one-time Fuse.js + exact lookup maps builder.
-- [ ] `src/lib/search/rank.ts` — hybrid deterministic + fuzzy ranking & explainability metadata.
-- [ ] `src/lib/search/suggestions.ts` — conservative "did you mean" candidates.
-- [ ] Unit tests covering exact, former-name, CIN, partial, prefix, multi-token, reordered, typo, transposition, collision, duplicate-name, filter, and edge cases.
-- [ ] Reproducible benchmark (`scripts/benchmark-search.ts`) with tuning & evaluation splits and `docs/SEARCH_QUALITY.md`.
-- [ ] Stop for **Human Review Checkpoint 2**.
+- [x] `src/lib/search/types.ts` — pure search types and `MAX_QUERY_LENGTH = 200`.
+- [x] `src/lib/search/normalize.ts` — case, whitespace, Unicode, punctuation (`(India)`/`India`), legal suffix equivalences, CIN detection.
+- [x] `src/lib/search/similarity.ts` — Damerau-Levenshtein edit distance & IDF-weighted token alignment.
+- [x] `src/lib/search/filters.ts` — state/status dynamic filtering & graceful URL validation.
+- [x] `src/lib/search/build-index.ts` — one-time Fuse.js + exact lookup maps + dynamic IDF builder.
+- [x] `src/lib/search/rank.ts` — hybrid deterministic + fuzzy ranking & explainability metadata.
+- [x] `src/lib/search/suggestions.ts` — conservative "did you mean" candidates.
+- [x] `src/lib/search/index.ts` — clean public API (`createSearchEngine`, `searchCompanies`).
+- [x] Unit tests (`tests/unit/search.test.ts` — 27 tests; 36 total unit tests passing).
+- [x] Reproducible benchmark (`scripts/benchmark-search.ts`) with tuning & evaluation splits and `docs/SEARCH_QUALITY.md`.
+- [x] Stop for **Human Review Checkpoint 2**.
 
 ## Phase 3 — User Interface Implementation (Pending)
 

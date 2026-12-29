@@ -49,7 +49,7 @@ Truthful, chronological record of actual development instructions, AI-proposed d
   7. **Unused hardcoded status union (`src/types/company.ts`):** Removed unused `CompanyStatus` literal union to avoid contradicting dynamic filter derivation.
   8. **Build script mismatch (`package.json`):** Switched `tsc -b` to `tsc --noEmit` (no project references exist; `noEmit: true` is configured).
   9. **Documented non-blocking risks:** Single `tsconfig.json` shares DOM/Node globals (ADR-007 tradeoff); compact 43-token vocabulary creates high false-positive risk for naive Fuse.js scoring in Phase 2; root duplicate `companies.csv` remains untouched outside Git pending user preference.
-- **Human feedback or decision:** Human requested the senior architect audit. Explicit authorization to proceed to Phase 2 is *still pending*.
+- **Human feedback or decision:** Human requested the senior architect audit, reviewed Checkpoint 1 findings, and authorized continuation (`proceed`) to Phase 2.
 - **Changes implemented:** Updated `src/types/company.ts`, `scripts/prepare-data.ts`, `package.json`, `tests/unit/dataset.test.ts` (expanded from 5 → 9 unit tests), `docs/DATASET.md`, `docs/DECISIONS.md` (added ADR-007), and regenerated `src/data/dataset-meta.json`.
 - **Verification performed (automated):**
   - `npm run prepare:data`: 600 records processed, 90 with `old_name`, 132 exact / 138 normalized duplicate current names, 4 duplicate raw former names, 30 raw / 53 suffix-normalized `old_name` collisions, 0 validation warnings.
@@ -58,4 +58,33 @@ Truthful, chronological record of actual development instructions, AI-proposed d
   - `npm run test:unit`: **9/9 tests passed** in `tests/unit/dataset.test.ts` (21ms).
   - `npm run build`: exited 0 (`dist/index.html` 0.64 kB, CSS 10.74 kB, JS 225.78 kB).
 - **Actual outcome:** All justified Checkpoint 1 architecture and data integrity issues fixed without removing required functionality. Note: `companies.json` kept pretty-printed (zero production size penalty after Vite bundling, cleaner Git diffs).
-- **Related Git commit:** Committed as `fix: harden dataset validation and document Checkpoint 1 audit` (see `git log --oneline`).
+- **Related Git commit:** `5aa60df`
+
+---
+
+## Entry 3 — Phase 2 Hybrid Search Engine & Benchmark
+
+- **Date and checkpoint:** 2026-12-29 — Preparing for **Checkpoint 2** (Search Quality & Ranking)
+- **User instruction:** `proceed` (authorized advancing past Checkpoint 1 into Phase 2).
+- **Problem or objective:** Build an isolated, pure-TypeScript hybrid search engine (`src/lib/search/`) covering exact CIN, exact/normalized current & former names, legal suffix & `(India)` equivalence, typos/transpositions, IDF-based noise rejection over the 43-token vocabulary, filters, deterministic ranking, explainable metadata, unit tests, and reproducible benchmark.
+- **AI-proposed solution:**
+  - Implemented 8 focused modules under `src/lib/search/` (`types.ts`, `normalize.ts`, `similarity.ts`, `filters.ts`, `build-index.ts`, `rank.ts`, `suggestions.ts`, `index.ts`) with zero React/DOM/Node imports.
+  - Used dynamic smooth IDF computed at index build time (no hardcoded brand/sector word lists) to prevent false positives on the compact 25×12 combinatorial vocabulary.
+  - Ranked suffix-normalized current names (Tier 3) above exact/normalized former names (Tiers 4–5) so all 53 colliding `old_name` entries (including the 23 hidden `Pvt Ltd` collisions found in Checkpoint 1) behave consistently.
+  - Never boosts `Active` companies above more relevant inactive companies; tie-breaks strictly by `company_number`.
+  - Built reproducible Mulberry32-seeded benchmark (`scripts/benchmark-search.ts`) with separate tuning (`seed 20261228`) and evaluation (`seed 99117733`) splits.
+- **Human feedback or decision:** *Pending — waiting for Human Review Checkpoint 2.*
+- **Issues discovered & fixed during Phase 2:**
+  - Latency probe revealed a 200-char pasted query took **`432.64 ms`** because Fuse.js ran Bitap unconditionally even on very long strings and exact lookup hits.
+  - Fixed by bounding Fuse.js execution to `4 <= fuseQuery.length <= 36`, `coreTokens.length <= 4`, and skipping Fuse.js when exact/normalized maps already hit.
+  - Added 20 hard-negative benchmark queries (unknown real-world brands paired with known dataset sectors/suffixes, e.g. `"Infosys Chemicals Private Limited"`, `"Tata Logistics Pvt Ltd"`).
+- **Verification performed (automated):**
+  - `npm run typecheck`: exited 0.
+  - `npm run lint`: exited 0.
+  - `npm run test:unit`: **36/36 tests passed** (`dataset.test.ts`: 9, `search.test.ts`: 27; `search.test.ts` dropped `2,054 ms → 602 ms`).
+  - `npm run benchmark`:
+    - **Tuning (305 queries):** Top-1 `90.9%`, Top-5 `100.0%`, MRR `0.944`, FP `0.0%`, latency avg `16.92 ms` / p95 `36.34 ms` (down from `24.73 / 44.85 ms`).
+    - **Eval (305 queries):** Top-1 `91.6%`, Top-5 `100.0%`, MRR `0.950`, FP `0.0%`, latency avg `16.55 ms` / p95 `33.65 ms` (down from `23.56 / 40.65 ms`).
+    - **200-char paste probe:** `432.64 ms → 29.62 ms` (**14.6× faster**).
+- **Actual outcome:** Phase 2 complete with 100.0% Top-5 retrieval and 0.0% false positives across all standard and hard negative queries.
+- **Related Git commit:** Committed as `feat: implement hybrid company search engine` and `test: add search correctness tests and benchmark` (see `git log --oneline`).

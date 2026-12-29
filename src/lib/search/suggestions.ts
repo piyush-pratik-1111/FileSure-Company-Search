@@ -2,9 +2,11 @@ import { compareStringsDeterministic, isIdentifierLikeQuery, normalizeName } fro
 import { damerauLevenshtein } from './similarity.ts';
 import type { SearchIndex, SearchSuggestion } from './types.ts';
 
+const LEGAL_STOPWORDS = new Set(['private', 'limited', 'pvt', 'ltd', 'llp', 'opc']);
+
 /**
  * Generate conservative, dataset-backed recovery suggestions when a search yields no results.
- * Avoids suggesting unrelated companies for gibberish queries.
+ * Avoids suggesting unrelated companies for gibberish queries or dead-end legal stopwords.
  */
 export function generateSuggestions(
   rawQuery: string,
@@ -12,7 +14,8 @@ export function generateSuggestions(
   maxSuggestions = 3,
 ): SearchSuggestion[] {
   const queryNorm = normalizeName(rawQuery);
-  if (queryNorm.core.length < 3 || isIdentifierLikeQuery(rawQuery)) {
+  const meaningfulTokens = queryNorm.coreTokens.filter((t) => !LEGAL_STOPWORDS.has(t));
+  if (queryNorm.core.length < 3 || meaningfulTokens.length === 0 || isIdentifierLikeQuery(rawQuery)) {
     return [];
   }
 

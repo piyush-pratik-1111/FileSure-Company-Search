@@ -30,7 +30,9 @@ export function searchCompanies(index: SearchIndex, options: SearchOptions): Sea
   const start = nowMs();
   const clamped = clampQuery(options.query);
   const cleanedQuery = cleanWhitespace(clamped.value);
-  const isEmptyQuery = !hasSearchableContent(cleanedQuery);
+  const hasContent = hasSearchableContent(cleanedQuery);
+  const isInvalidQuery = cleanedQuery.length > 0 && !hasContent;
+  const isEmptyQuery = cleanedQuery.length === 0;
   const sort: SortMode = options.sort ?? 'relevance';
   const appliedFilters = validateFilters(options.filters, index.stateSet, index.statusSet);
 
@@ -51,6 +53,8 @@ export function searchCompanies(index: SearchIndex, options: SearchOptions): Sea
         matchedTokens: [],
       },
     }));
+  } else if (isInvalidQuery) {
+    unfilteredResults = [];
   } else {
     unfilteredResults = rankCandidates(cleanedQuery, index);
   }
@@ -64,7 +68,7 @@ export function searchCompanies(index: SearchIndex, options: SearchOptions): Sea
   const sortedResults = sortResults(filteredResults, effectiveSort);
 
   const suggestions =
-    !isEmptyQuery && sortedResults.length === 0
+    !isEmptyQuery && !isInvalidQuery && sortedResults.length === 0
       ? generateSuggestions(cleanedQuery, index)
       : [];
 
@@ -73,6 +77,7 @@ export function searchCompanies(index: SearchIndex, options: SearchOptions): Sea
     originalQueryLength: clamped.originalLength,
     wasTruncated: clamped.wasTruncated,
     isEmptyQuery,
+    isInvalidQuery,
     appliedFilters,
     results: sortedResults,
     unfilteredTotal: unfilteredResults.length,

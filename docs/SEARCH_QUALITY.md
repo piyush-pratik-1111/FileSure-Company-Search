@@ -105,10 +105,51 @@ During Phase 2 probing, a 200-character pasted query hit `432.64 ms` because Fus
 
 ---
 
-## 6. Known Limitations & Potential Failure Cases
+## 6. Checkpoint 2 Adversarial IR Audit & General Ranking Fixes
+
+Evaluated the engine against unseen queries across 5 stress categories: exhaustive audit of all 90 `old_name` records (including `Pvt Ltd` ↔ `Private Limited` swaps), 26 double-typo/split/merged multi-word queries, 14 adversarial CIN queries, and 20 precision/false-positive traps.
+
+### Defects Identified
+
+1. **Noisy Tier 11 partial fallbacks when full-query matches exist:** Queries such as `"bluepeak logstics"` returned `25` results even though only `1` entity matched both words (`Bluepeak Logistics India Private Limited` at Tier 10), appending 24 unrelated `Bluepeak *` partial matches.
+2. **Inconsistent unknown-word IDF threshold (`4.0` magic constant):** `bluepeak` had corpus IDF `4.140` (`df=25`) while `manthan` had `3.872` (`df=33`). The hardcoded default `4.0` caused `"Bluepeak Trading Mumbai"` to return `3` results while `"Manthan Logistics Delhi"` returned `0`.
+3. **Dead-end legal-stopword suggestions:** `"Private Limited"` and `"Pvt Ltd"` returned `0` results (expected) but suggested `"Private"`, which also returned `0`.
+4. **Punctuation-only input classified as empty browse:** `"@@@"` returned all `600` companies as `browse` instead of flagging invalid input.
+5. *(Verified true negative)* `"udayan traiding"` returned `0` because `Udayan Trading` does not exist in `data/companies.csv`.
+
+### General Algorithm Fixes Applied (No Query-Specific Hacks)
+
+- **Tier 11 precision pruning (`rank.ts`):** When any full-query match exists (tiers 1–10), suppress partial-coverage Tier 11 fallback hits (`type === 'partial'`).
+- **Dynamic unknown-token IDF (`similarity.ts`):** Set unknown-token IDF to `maxCorpusIdf + 0.5` computed dynamically from the index so unknown tokens behave consistently regardless of brand frequency.
+- **Legal-stopword guard (`rank.ts`, `suggestions.ts`):** Return `null` directly for legal-stopword-only queries and exclude pure legal stopwords from recovery suggestions.
+- **Invalid query separation (`types.ts`, `index.ts`):** Added `isInvalidQuery: boolean` for non-whitespace inputs with zero alphanumeric characters (`"@@@"`).
+
+### Measured Before-and-After Results (Precision & Latency)
+
+| Metric / Query | Before IR Audit | After IR Fixes | Notes |
+|---|---:|---:|---|
+| `"bluepeak logstics"` | 25 results | **1 result** | Exact Tier 10 target preserved |
+| `"jaldhara infa"` | 24 results | **4 results** | All 4 relevant targets preserved |
+| `"aarohan chmicals"` | 19 results | **1 result** | Exact Tier 10 target preserved |
+| `"zephyrus packagin"` | 24 results | **1 result** | Exact Tier 8 target preserved |
+| `"tarangini chemicals (ind) pvt ltd"` | 10 results | **5 results** | Relevant matches preserved |
+| `"sahyadriya india"` | 24 results | **9 results** | Down from 16 noisy partials |
+| `"blue peak trading"` / `"west brooke steels"` | 3 / 5 | **2 / 4** | Tight exact core matches |
+| `"Bluepeak Trading Mumbai"` / `"Manthan Logistics Delhi"` | `3` / `0` | **`0` / `0`** | Consistent; suggests `Bluepeak` / `Manthan` |
+| `"Private Limited"` / `"Pvt Ltd"` suggestion | `"Private"` (dead-end) | **None** | Zero dead-end suggestions |
+| `"@@@"` (punctuation-only) | 600 (`browse`) | **0 (`isInvalidQuery`)** | Clearly distinguishable in UI |
+| Exhaustive 90 `old_name` audit | 0 missed / 0 buried / 0 collisions wrong | **0 missed / 0 buried / 0 collisions wrong** | All 90 pass verbatim & swapped |
+| Tuning benchmark avg / p95 latency | 16.92 / 36.34 ms | **14.23 / 26.27 ms** | Faster after pruning |
+| Eval benchmark avg / p95 latency | 16.55 / 33.65 ms | **15.59 / 31.64 ms** | Faster after pruning |
+| Benchmark Top-5 / FP Rate (eval) | 100.0% / 0.0% | **100.0% / 0.0%** | 0 missed Top-5, 0 false positives |
+| Unit tests (`tests/unit/`) | 36/36 | **39/39** | +3 regression tests |
+
+---
+
+## 7. Known Limitations & Potential Failure Cases
 
 - **Full-word typos on very short (3–4 char) brand stems:** Only 1 edit is allowed (by design) to suppress noise; 2 edits on a 4-char word could miss or return suggestions instead.
 - **No phonetic matching:** Soundex/Metaphone is not included (e.g., `"f"` vs `"ph"` in multi-edit queries); justified to avoid extra complexity and false positives on this dataset.
-- **Broad fallback recall on single-word typos:** Queries like `"Bluepeak Logstics"` return 25 results (Tier 10 exact fuzzy match at #1, followed by Tier 11 `Bluepeak *` partial matches). Review at Checkpoint 2 whether to tighten Tier 11 fallback count.
+- **Former-name extra matches in multi-word typos:** Queries like `"kaverya chemcls"` return `6` (`5` current + `1` company whose `old_name` matches), which is intentional former-name recall.
 - **Synthetic typo generation:** Benchmark mutations are single-character synthetic edits; real user typing errors may occasionally contain multiple simultaneous edits across several tokens.
 - **Latency on Node `tsx`:** First query in a cold script includes JIT warmup (~58 ms on first probe line); steady-state average is ~16.5 ms (well below the 50 ms target).

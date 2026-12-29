@@ -87,4 +87,30 @@ Truthful, chronological record of actual development instructions, AI-proposed d
     - **Eval (305 queries):** Top-1 `91.6%`, Top-5 `100.0%`, MRR `0.950`, FP `0.0%`, latency avg `16.55 ms` / p95 `33.65 ms` (down from `23.56 / 40.65 ms`).
     - **200-char paste probe:** `432.64 ms → 29.62 ms` (**14.6× faster**).
 - **Actual outcome:** Phase 2 complete with 100.0% Top-5 retrieval and 0.0% false positives across all standard and hard negative queries.
-- **Related Git commit:** Committed as `feat: implement hybrid company search engine` and `test: add search correctness tests and benchmark` (see `git log --oneline`).
+- **Related Git commit:** `edaf111`, `f4f4abd`
+
+---
+
+## Entry 4 — Checkpoint 2 Information Retrieval Audit & Precision Fixes
+
+- **Date and checkpoint:** 2026-12-29 — **Checkpoint 2 Review** (Search Quality & Ranking)
+- **User instruction:** "Act as an information retrieval specialist. Evaluate the search engine against the actual dataset using unseen exact, ambiguous, misspelled, former-name and company-number queries. Identify false positives, false negatives and ranking failures. Improve the general ranking algorithm, not individual test cases. Rerun benchmarks and document measured before-and-after results."
+- **Problem or objective:** Stress-test the Phase 2 engine with unseen adversarial queries (exhaustive 90 `old_name` audit, double typos, split/merged words, CIN edge cases, precision traps) and fix general algorithmic weaknesses.
+- **AI-proposed solution (General IR Fixes):**
+  1. **Tier 11 precision pruning (`src/lib/search/rank.ts`):** When full-query matches exist (tiers 1–10), prune noisy Tier 11 partial fallbacks that dropped a query term (e.g., `"bluepeak logstics"` `25 → 1`, `"jaldhara infa"` `24 → 4`, `"aarohan chmicals"` `19 → 1`, `"zephyrus packagin"` `24 → 1`).
+  2. **Dynamic unknown-token IDF (`src/lib/search/similarity.ts`):** Replaced magic constant `4.0` (which sat between `manthan` `3.872` and `bluepeak` `4.140`) with `maxCorpusIdf + 0.5` so unknown words behave consistently across every brand (`"Bluepeak Trading Mumbai"` `3 → 0`, matching `"Manthan Logistics Delhi"` `0`).
+  3. **Legal-stopword guard (`src/lib/search/rank.ts`, `src/lib/search/suggestions.ts`):** Stopped legal-suffix-only queries (`"Private Limited"`, `"Pvt Ltd"`) from suggesting dead-end `"Private"`.
+  4. **Invalid punctuation-only query flag (`src/lib/search/types.ts`, `src/lib/search/index.ts`):** Added `isInvalidQuery: boolean` so `"@@@"` returns `0` results cleanly instead of triggering `browse` (600 records).
+  5. Verified `"udayan traiding"` returned `0` legitimately because `Udayan Trading` does not exist in `data/companies.csv`.
+- **Human feedback or decision:** Human requested the IR specialist audit. Explicit authorization to proceed to Phase 3 is *still pending*.
+- **Changes implemented:** Updated `src/lib/search/{types,similarity,rank,suggestions,index}.ts`, `tests/unit/search.test.ts` (expanded 27 → 30 search tests; 39 total unit tests), and `docs/SEARCH_QUALITY.md`.
+- **Verification performed (automated):**
+  - `npm run typecheck`: exited 0.
+  - `npm run lint`: exited 0.
+  - `npm run test:unit`: **39/39 passed**.
+  - `npm run benchmark`:
+    - Tuning: Top-1 `90.9%`, Top-5 `100.0%`, MRR `0.944`, FP `0.0%`, latency avg `14.23 ms` / p95 `26.27 ms` (down from `16.92 / 36.34 ms`).
+    - Eval: Top-1 `91.6%`, Top-5 `100.0%`, MRR `0.950`, FP `0.0%`, latency avg `15.59 ms` / p95 `31.64 ms` (down from `16.55 / 33.65 ms`).
+  - Exhaustive 90 `old_name` audit: `0` missed, `0` buried below Top-5, `0` non-colliding outside top tier, `0` colliding beating current name, `0` missed after `Pvt Ltd` ↔ `Private Limited` swap.
+- **Actual outcome:** Substantially tighter precision on multi-word typos, consistent unknown-word handling, zero dead-end suggestions, and faster benchmark latencies while maintaining `100.0%` Top-5 and `0.0%` FP rate.
+- **Related Git commit:** Committed as `fix: improve search ranking precision and invalid query handling` (see `git log --oneline`).

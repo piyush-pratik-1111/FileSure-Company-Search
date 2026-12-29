@@ -71,8 +71,10 @@ export interface SearchResponse {
   originalQueryLength: number;
   /** True when the input exceeded MAX_QUERY_LENGTH and was clamped. */
   wasTruncated: boolean;
-  /** True when input contains no searchable alphanumeric characters. */
+  /** True when input contains no searchable alphanumeric characters (empty or punctuation-only). */
   isEmptyQuery: boolean;
+  /** True when input had non-whitespace characters but zero searchable letters/digits (e.g. "@@@"). */
+  isInvalidQuery: boolean;
   /** Active validated filters applied. */
   appliedFilters: {
     state: string | null;

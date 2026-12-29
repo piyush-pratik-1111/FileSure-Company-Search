@@ -76,8 +76,12 @@ function evaluateNameField(
 
   // Query tokens excluding generic legal suffix words when user provided meaningful words too.
   const meaningfulQueryTokens = queryNorm.coreTokens.filter((t) => !LEGAL_STOPWORDS.has(t));
-  const effectiveQueryTokens =
-    meaningfulQueryTokens.length > 0 ? meaningfulQueryTokens : queryNorm.coreTokens;
+  // Queries consisting solely of legal suffix words (e.g. "Private Limited", "Pvt Ltd")
+  // match nearly every record ambiguously and have no distinguishing entity term.
+  if (meaningfulQueryTokens.length === 0) {
+    return null;
+  }
+  const effectiveQueryTokens = meaningfulQueryTokens;
   const queryCoreStr = queryNorm.core;
   const singleCharQuery = queryNorm.normalized.length === 1;
   const shortQuery = queryNorm.normalized.length <= 2;
@@ -562,7 +566,17 @@ export function rankCandidates(rawQuery: string, index: SearchIndex): SearchResu
     }
   }
 
-  return sortResults([...bestByCin.values()], 'relevance');
+  const allResults = sortResults([...bestByCin.values()], 'relevance');
+
+  // General IR precision rule: when full-query matches exist (tiers 1–10, e.g., both
+  // brand and sector matched), prune noisy Tier 11 partial fallbacks that dropped a term
+  // (e.g., "bluepeak logstics" -> 1 exact fuzzy hit instead of 25 Bluepeak * partials).
+  const hasFullQueryMatch = allResults.some((r) => r.match.tier <= 10);
+  if (hasFullQueryMatch) {
+    return allResults.filter((r) => !(r.match.tier === 11 && r.match.type === 'partial'));
+  }
+
+  return allResults;
 }
 
 /**

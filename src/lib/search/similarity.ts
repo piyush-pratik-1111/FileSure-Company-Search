@@ -137,7 +137,6 @@ export function alignTokens(
     };
   }
 
-  const defaultIdf = 1.5;
   const usedTargetIndices = new Set<number>();
   const matchedTargetTokens: string[] = [];
 
@@ -150,13 +149,21 @@ export function alignTokens(
   let similaritySum = 0;
   let maxEditUsed = 0;
 
+  // Dynamic unknown-token IDF: strictly above the rarest corpus token so unknown words
+  // (e.g. "Infosys", "Mumbai", "Delhi") are treated consistently regardless of brand frequency.
+  let maxCorpusIdf = 1.5;
+  for (const val of tokenIdf.values()) {
+    if (val > maxCorpusIdf) maxCorpusIdf = val;
+  }
+  const unknownTokenIdf = maxCorpusIdf + 0.5;
+
   // Identify the highest-IDF query token (if unknown token, treat as distinctive).
   let topIdf = -1;
   let topTokenIdx = 0;
   for (let qi = 0; qi < queryTokens.length; qi += 1) {
     const qt = queryTokens[qi];
     if (!qt) continue;
-    const w = tokenIdf.get(qt) ?? 4.0;
+    const w = tokenIdf.get(qt) ?? unknownTokenIdf;
     if (w > topIdf) {
       topIdf = w;
       topTokenIdx = qi;
@@ -166,7 +173,7 @@ export function alignTokens(
 
   // Match longer / higher-IDF query tokens first for clean greedy assignment.
   const order = queryTokens
-    .map((token, idx) => ({ token, idx, weight: tokenIdf.get(token) ?? defaultIdf }))
+    .map((token, idx) => ({ token, idx, weight: tokenIdf.get(token) ?? unknownTokenIdf }))
     .sort((a, b) => b.weight - a.weight || b.token.length - a.token.length);
 
   for (const { token: qt, idx: qi, weight } of order) {

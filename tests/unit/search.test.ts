@@ -272,13 +272,40 @@ describe('filters, sorting, edge cases, and noise rejection', () => {
 
   it('handles empty, whitespace-only, punctuation-only, and over-long queries safely', () => {
     expect(engine.search({ query: '   ' }).isEmptyQuery).toBe(true);
-    expect(engine.search({ query: '!!!???' }).isEmptyQuery).toBe(true);
+    expect(engine.search({ query: '   ' }).isInvalidQuery).toBe(false);
+
+    const punct = engine.search({ query: '!!!???' });
+    expect(punct.isEmptyQuery).toBe(false);
+    expect(punct.isInvalidQuery).toBe(true);
+    expect(punct.results).toHaveLength(0);
 
     const longQuery = 'Manthan '.repeat(50);
     const res = engine.search({ query: longQuery });
     expect(res.wasTruncated).toBe(true);
     expect(res.originalQueryLength).toBe(longQuery.length);
     expect(res.query.length).toBeLessThanOrEqual(MAX_QUERY_LENGTH);
+  });
+
+  it('returns zero results and no dead-end suggestions for legal-suffix-only queries', () => {
+    for (const q of ['Private Limited', 'Pvt Ltd', 'Limited', 'private']) {
+      const res = engine.search({ query: q });
+      expect(res.results, `query=${q}`).toHaveLength(0);
+      expect(res.suggestions, `suggestions for ${q}`).toHaveLength(0);
+    }
+  });
+
+  it('treats unknown trailing words consistently across brands regardless of frequency', () => {
+    const a = engine.search({ query: 'Bluepeak Trading Mumbai' });
+    const b = engine.search({ query: 'Manthan Logistics Delhi' });
+    expect(a.results).toHaveLength(0);
+    expect(b.results).toHaveLength(0);
+  });
+
+  it('prunes noisy Tier 11 partial fallbacks when full-query matches exist', () => {
+    const res = engine.search({ query: 'bluepeak logstics' });
+    expect(res.results.length).toBeLessThanOrEqual(3);
+    expect(res.results[0]?.company.name).toBe('Bluepeak Logistics India Private Limited');
+    expect(res.results[0]?.match.tier).toBe(10);
   });
 
   it('produces conservative suggestions for close misspellings and none for gibberish', () => {

@@ -9,10 +9,10 @@ Two-day execution plan organized sequentially with four mandatory human-review c
 | Phase 0 | Dataset inspection and planning | Completed | — |
 | Phase 1 | Project foundation & data pipeline | Completed (approved) | **Checkpoint 1 (approved)** |
 | Phase 2 | Hybrid search engine & benchmark | Completed (approved) | **Checkpoint 2 (approved)** |
-| Phase 3 | Responsive frontend UI & URL sync | Completed (awaiting review) | — |
-| Phase 4 | Edge cases, accessibility & mobile polish | Completed (awaiting review) | **Checkpoint 3 (STOPPED)** |
-| Phase 5 | QA, Playwright E2E, perf & lint | Pending | — |
-| Phase 6 | Documentation, screenshots & deployment | Pending | Checkpoint 4 |
+| Phase 3 | Responsive frontend UI & URL sync | Completed (approved) | — |
+| Phase 4 | Edge cases, accessibility & mobile polish | Completed (approved) | **Checkpoint 3 (approved)** |
+| Phase 5 | QA, Playwright E2E, perf & lint | Completed | — |
+| Phase 6 | Documentation, screenshots & deployment | Completed (awaiting review) | **Checkpoint 4 (STOPPED)** |
 
 ---
 
@@ -69,20 +69,22 @@ Two-day execution plan organized sequentially with four mandatory human-review c
 - [x] Integration tests (`tests/integration/app.test.tsx` — 11 tests; 50 total tests passing).
 - [x] Stop for **Human Review Checkpoint 3**.
 
-## Phase 5 — Quality Assurance & Optimization (Pending)
+## Phase 5 — Quality Assurance & Optimization (Completed)
 
-- [ ] Full unit + integration test suites.
-- [ ] Playwright E2E tests (desktop + mobile + keyboard + shareable URLs + prod build).
-- [ ] Final benchmark run and search latency profiling (< 50 ms target).
-- [ ] Accessibility audit, console error check, `typecheck`, `lint`, `build`.
+- [x] Full unit (39) + integration (11) Vitest suites passing (50/50).
+- [x] Playwright E2E suite (`tests/e2e/app.spec.ts`) passing on desktop + mobile (12/12).
+- [x] Fixed Vitest config excluding `tests/e2e/**`.
+- [x] Final benchmark run (`100.0%` Top-5, `0.0%` FP, avg `10.68 ms` / p95 `21.96 ms`).
+- [x] TypeScript strict check, ESLint, production build, console error & 320px overflow checks passed.
 
-## Phase 6 — Documentation & Deployment (Pending)
+## Phase 6 — Documentation & Deployment Prep (Completed — Checkpoint 4)
 
-- [ ] Complete `README.md`, `docs/ARCHITECTURE.md` (with Mermaid), `docs/TEST_REPORT.md`.
-- [ ] Capture genuine screenshots in `screenshots/`.
-- [ ] Two-minute demo script using real dataset examples.
-- [ ] Prepare Vercel configuration & deploy (or provide exact steps if auth unavailable).
-- [ ] Stop for **Human Review Checkpoint 4**.
+- [x] Complete `README.md`, `docs/ARCHITECTURE.md` (Mermaid), `docs/TEST_REPORT.md`, `docs/DEMO_SCRIPT.md`.
+- [x] Capture 7 genuine screenshots in `screenshots/` via `npm run capture:screenshots`.
+- [x] Prepare `vercel.json` (static SPA routing + security headers; zero secrets required).
+- [x] Update `docs/AI_STEERING.md` truthfully.
+- [ ] Manual deployment to Vercel (requires GitHub push + user Vercel account authorization).
+- [x] Stop for **Human Review Checkpoint 4**.
 
 ---
 

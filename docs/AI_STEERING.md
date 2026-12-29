@@ -155,7 +155,7 @@ Truthful, chronological record of actual development instructions, AI-proposed d
   4. **Redundant Welcome examples & orphan word:** `Quick examples:` repeated chips already visible below the search bar; desktop hero subtitle wrapped one orphan word (`abbreviations.`).
   5. **Mobile card density & touch targets:** 1-column mobile grid stacked cards to `339–401px`; `Clear search` was `16px` tall; `Copy` was `28px`; `<select>` controls were `40px`.
   6. **Minor copy consistency:** Filtered-out empty state mixed curly `“…”` with straight `"Gujarat"`; `Did you mean` lacked a colon.
-- **Human feedback or decision:** Human requested the live-browser senior designer audit. Explicit authorization to proceed to Phase 5 & Phase 6 is *still pending*.
+- **Human feedback or decision:** Human requested the live-browser senior designer audit, reviewed Checkpoint 3 fixes, and authorized continuation (`proceed`) to Phase 5 & Phase 6.
 - **Changes implemented (targeted fixes, no redesign):**
   - `Header.tsx`: Show `FileSure` + `600 records` cleanly below `360px`/`sm:` (zero truncation at `320px`).
   - `SearchBar.tsx`: Concise placeholder (`Name, old name, or CIN...`), conditional `pr-10 sm:pr-11` only when non-empty, `pl-9 sm:pl-11`, `min-h-[34px]` chips.
@@ -169,4 +169,32 @@ Truthful, chronological record of actual development instructions, AI-proposed d
   - `npm run build`: exited 0 (`CSS 26.02 kB / gzip 6.25 kB`, `JS 436.28 kB / gzip 113.07 kB`).
   - **Live browser re-verification (`http://localhost:4173/`):** 0 console errors/warnings; zero horizontal overflow at `1440×900`, `390×844`, and `320×740`; all 6 fixes verified resolved (`final_step_69.png` visually inspected).
 - **Actual outcome:** Crisp, aligned, overflow-free responsive UI across desktop and `320px` mobile with all existing functionality preserved.
-- **Related Git commit:** Committed as `fix: refine responsive layout, metadata alignment, and touch targets` (see `git log --oneline`).
+- **Related Git commit:** `c3215f8`
+
+---
+
+## Entry 7 — Phase 5 QA / Playwright E2E & Phase 6 Documentation / Screenshots
+
+- **Date and checkpoint:** 2026-12-29 — Preparing for **Checkpoint 4** (Final Submission Audit)
+- **User instruction:** `proceed` (authorized advancing past Checkpoint 3 into Phases 5 and 6).
+- **Problem or objective:** Execute end-to-end Playwright testing across desktop and mobile, run final QA checks and benchmark, capture genuine screenshots from the production build, complete all technical documentation, and prepare Vercel hosting config.
+- **AI-proposed solution:**
+  - Installed `@playwright/test` (`1.66.1`) and Chromium binary.
+  - Added `playwright.config.ts`, `tests/e2e/app.spec.ts` (6 specs × 2 projects = 12 E2E tests), and `scripts/capture-screenshots.ts`.
+  - Captured 7 genuine screenshots into `screenshots/` directly from `vite preview` serving `dist/` (visually spot-checked `01-initial-desktop.png`, `04-former-name-match.png`, `07-mobile-layout.png`).
+  - Added `vercel.json` (static SPA rewrite + `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`).
+  - Completed `README.md`, `docs/TEST_REPORT.md`, `docs/DEMO_SCRIPT.md`, and updated `docs/ARCHITECTURE.md`.
+- **Human feedback or decision:** *Pending — waiting for Human Review Checkpoint 4 (Final Submission Audit).*
+- **Issues discovered & fixed during Phase 5:**
+  - `npm run test` picked up Playwright's `tests/e2e/app.spec.ts` inside Vitest, causing 1 suite collection error. Fixed by adding `exclude: ['tests/e2e/**', 'node_modules/**', 'dist/**']` in `vite.config.ts`.
+  - First screenshot run used `Start-Process npx` which exited before binding `127.0.0.1:4173`; reran cleanly against a managed Vite preview daemon and captured all 7 PNGs.
+- **Verification performed (automated):**
+  - `npm run typecheck`: exited 0.
+  - `npm run lint`: exited 0.
+  - `npm run test`: **50/50 passed** (`dataset`: 9, `search`: 30, `app.test.tsx`: 11).
+  - `npm run test:e2e`: **12/12 passed** (`desktop-chromium` + `mobile-chromium`, zero console errors, zero overflow down to `320px`).
+  - `npm run benchmark`: Tuning avg `10.17 ms` / p95 `18.95 ms`; Eval Top-1 `91.6%`, Top-5 `100.0%`, MRR `0.950`, FP `0.0%`, avg `10.68 ms` / p95 `21.96 ms`.
+  - `npm run build`: exited 0 (`dist/index.html` `0.64 kB`, CSS `26.17 kB / 6.26 kB gz`, JS `436.28 kB / 113.07 kB gz`).
+  - Disclosed as not run: Lighthouse / `axe-core` scan (pending post-deployment); live Vercel deploy requires user GitHub/Vercel authorization.
+- **Actual outcome:** Repository is production-built, thoroughly tested, screenshot-verified, documented, and ready for final submission audit + manual Vercel deploy.
+- **Related Git commit:** Committed in `test: add Playwright E2E suite and fix Vitest config` and `docs: finalize README, test report, screenshots, and Vercel config`.

@@ -5,6 +5,7 @@ import {
   MAX_QUERY_LENGTH,
   clampQuery,
   createSearchEngine,
+  matchesFilters,
   type SearchResponse,
   type SortMode,
 } from '../lib/search/index.ts';
@@ -15,8 +16,30 @@ const DEBOUNCE_MS = 120;
 
 const VALID_SORT_MODES = new Set<SortMode>(['relevance', 'name_asc', 'name_desc']);
 
-/** Search index initialized once per dataset lifecycle — never rebuilt on keystrokes. */
-const searchEngine = createSearchEngine(companiesData as CompanyRecord[]);
+const VALID_STATES = new Set<string>(datasetMeta.states);
+const VALID_STATUSES = new Set<string>(datasetMeta.statuses);
+
+/** Lazy singleton search index — initialized once on first search/filter/browse, never on keystrokes. */
+let cachedSearchEngine: ReturnType<typeof createSearchEngine> | null = null;
+function getSearchEngine(): ReturnType<typeof createSearchEngine> {
+  if (cachedSearchEngine === null) {
+    cachedSearchEngine = createSearchEngine(companiesData as CompanyRecord[]);
+  }
+  return cachedSearchEngine;
+}
+
+const WELCOME_RESPONSE: SearchResponse = {
+  query: '',
+  originalQueryLength: 0,
+  wasTruncated: false,
+  isEmptyQuery: true,
+  isInvalidQuery: false,
+  appliedFilters: { state: null, status: null },
+  results: [],
+  unfilteredTotal: datasetMeta.totalRecords,
+  suggestions: [],
+  durationMs: 0,
+};
 
 export interface ExampleQuery {
   label: string;
@@ -50,8 +73,8 @@ function readUrlState(): UrlState {
   const rawStatus = params.get('status') ?? '';
   const rawSort = params.get('sort') as SortMode;
 
-  const state = searchEngine.index.stateSet.has(rawState) ? rawState : null;
-  const status = searchEngine.index.statusSet.has(rawStatus) ? rawStatus : null;
+  const state = VALID_STATES.has(rawState) ? rawState : null;
+  const status = VALID_STATUSES.has(rawStatus) ? rawStatus : null;
   const sort: SortMode = VALID_SORT_MODES.has(rawSort) ? rawSort : 'relevance';
 
   return { rawQuery, state, status, sort };
@@ -197,7 +220,7 @@ export function useCompanySearch() {
 
   const updateStateFilter = useCallback(
     (nextState: string | null) => {
-      const valid = nextState && searchEngine.index.stateSet.has(nextState) ? nextState : null;
+      const valid = nextState && VALID_STATES.has(nextState) ? nextState : null;
       setStateFilter(valid);
       setCurrentPage(1);
       syncUrl({ query: activeQuery, state: valid, status: statusFilter, sort: sortMode }, 'push');
@@ -207,7 +230,7 @@ export function useCompanySearch() {
 
   const updateStatusFilter = useCallback(
     (nextStatus: string | null) => {
-      const valid = nextStatus && searchEngine.index.statusSet.has(nextStatus) ? nextStatus : null;
+      const valid = nextStatus && VALID_STATUSES.has(nextStatus) ? nextStatus : null;
       setStatusFilter(valid);
       setCurrentPage(1);
       syncUrl({ query: activeQuery, state: stateFilter, status: valid, sort: sortMode }, 'push');
@@ -247,17 +270,69 @@ export function useCompanySearch() {
     syncUrl({ query: '', state: stateFilter, status: statusFilter, sort: sortMode }, 'push');
   }, [sortMode, stateFilter, statusFilter, syncUrl]);
 
-  const response: SearchResponse = useMemo(
-    () =>
-      searchEngine.search({
-        query: activeQuery,
-        filters: { state: stateFilter, status: statusFilter },
-        sort: sortMode,
-      }),
-    [activeQuery, stateFilter, statusFilter, sortMode],
-  );
-
   const hasActiveFilters = stateFilter !== null || statusFilter !== null;
+  const isIdleWelcome = activeQuery.trim().length === 0 && !hasActiveFilters && !isBrowsingAll;
+
+  // Defer index construction and sorting until the user actually searches, filters, or browses.
+  // When active, run search once without filters to compute truthful cross-filtered facet counts.
+  const { response, stateFacetCounts, statusFacetCounts } = useMemo(() => {
+    if (isIdleWelcome) {
+      return {
+        response: WELCOME_RESPONSE,
+        stateFacetCounts: datasetMeta.stateCounts as Record<string, number>,
+        statusFacetCounts: datasetMeta.statusCounts as Record<string, number>,
+      };
+    }
+
+    const engine = getSearchEngine();
+    const baseResponse: SearchResponse = engine.search({
+      query: activeQuery,
+      filters: {},
+      sort: sortMode,
+    });
+
+    const appliedFilters = { state: stateFilter, status: statusFilter };
+    const nextStateCounts: Record<string, number> = {};
+    const nextStatusCounts: Record<string, number> = {};
+    const filtered = [];
+
+    for (const state of engine.states) {
+      nextStateCounts[state] = 0;
+    }
+    for (const status of engine.statuses) {
+      nextStatusCounts[status] = 0;
+    }
+
+    for (const item of baseResponse.results) {
+      const matchState = stateFilter === null || item.company.state === stateFilter;
+      const matchStatus = statusFilter === null || item.company.status === statusFilter;
+
+      // Cross-filtered facet counts: each dropdown reflects the query + the *other* active filter.
+      if (matchStatus) {
+        nextStateCounts[item.company.state] = (nextStateCounts[item.company.state] ?? 0) + 1;
+      }
+      if (matchState) {
+        nextStatusCounts[item.company.status] = (nextStatusCounts[item.company.status] ?? 0) + 1;
+      }
+      if (matchesFilters(item.company, appliedFilters)) {
+        filtered.push(item);
+      }
+    }
+
+    const finalResponse: SearchResponse = {
+      ...baseResponse,
+      appliedFilters,
+      results: filtered,
+      unfilteredTotal: baseResponse.results.length,
+    };
+
+    return {
+      response: finalResponse,
+      stateFacetCounts: nextStateCounts,
+      statusFacetCounts: nextStatusCounts,
+    };
+  }, [activeQuery, isIdleWelcome, sortMode, stateFilter, statusFilter]);
+
   const showInitialWelcome =
     response.isEmptyQuery && !hasActiveFilters && !isBrowsingAll && !response.isInvalidQuery;
 
@@ -282,8 +357,10 @@ export function useCompanySearch() {
 
   return {
     meta: datasetMeta,
-    states: searchEngine.states,
-    statuses: searchEngine.statuses,
+    states: datasetMeta.states,
+    statuses: datasetMeta.statuses,
+    stateFacetCounts,
+    statusFacetCounts,
     maxQueryLength: MAX_QUERY_LENGTH,
     inputValue,
     activeQuery,

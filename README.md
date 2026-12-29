@@ -16,7 +16,7 @@ Designed for Chartered Accountants, lawyers, business owners, and compliance pro
 - **Collision-safe ranking** — exact and suffix-normalized current names outrank all 53 colliding former names while surfacing former-name matches with clear indigo badges and `Formerly known as:` callouts.
 - **Strict identifier handling** — exact CINs rank first; separators/case are normalized; near-miss CIN typos (dist ≤ 2) are clearly labeled approximate and never silently substituted as exact.
 - **Duplicate-name disambiguation** — all 132 exact (138 normalized) duplicate names remain distinct records keyed by `company_number`, showing CIN (with copy action), state, incorporation date, text+icon status badge, paid-up capital (`en-IN`), and a `Shared name · N entities` cue.
-- **Dynamic filtering & sorting** — filter independently or together by `state` (10) and `status` (4) with live counts; sort by relevance or alphabetically; filters apply before pagination (`20`/page).
+- **Dynamic filtering & sorting** — filter independently or together by `state` (10) and `status` (4) with context-aware cross-filtered counts; sort by relevance or alphabetically; filters apply before pagination (`20`/page).
 - **URL state synchronization** — shareable `?q=&state=&status=&sort=` URLs with refresh and browser Back/Forward support (no history spam while typing).
 - **Edge & recovery states** — welcoming initial guide, `Browse all 600`, filtered-out recovery (`Clear filters to see N`), true no-results with conservative clickable `Did you mean:` suggestions, punctuation-only invalid input state, and visible `200`-character query clamping on typing, paste, and URL params.
 - **Accessible & safe** — WCAG 2.2 AA basics (skip link, explicit labels, `aria-live="polite"` result announcements, visible focus rings, icon + text statuses, `prefers-reduced-motion`), zero `dangerouslySetInnerHTML`.
@@ -41,7 +41,7 @@ Captured directly from the production build via `npm run capture:screenshots` in
 
 - **Frontend:** React 19, TypeScript (strict), Vite 6, Tailwind CSS v4, Lucide React
 - **Search & Data:** Fuse.js (bounded fuzzy candidate retrieval), Papa Parse (build-time CSV ingestion), custom normalization, dynamic IDF token alignment, optimal string alignment (Damerau-Levenshtein)
-- **Testing & QA:** Vitest, React Testing Library, Playwright, ESLint, Prettier
+- **Testing & QA:** Vitest, React Testing Library, Playwright, `@axe-core/playwright`, Lighthouse, ESLint, Prettier
 - **Hosting:** Static SPA (preconfigured for Vercel via [`vercel.json`](vercel.json))
 
 Zero backend servers, databases, authentication, paid APIs, or runtime external network requests.
@@ -153,8 +153,7 @@ npm run capture:screenshots
 - Dataset records are fictional and small (600 entities); larger multi-million-row registries would require server-side indexing.
 - No phonetic matching (e.g., `ph` ↔ `f` multi-edit errors) to avoid extra false positives on the compact 43-token vocabulary.
 - Very short (3–4 char) brand stems cap edit distance at `1` to suppress noise.
-- `Clear search` button hit target is `36px` tall (clean on desktop and usable on mobile, slightly under `44px` strict guideline).
-- Root copy `companies.csv` remains untracked alongside canonical `data/companies.csv`.
+- Local Lighthouse Performance scores (`66` mobile / `76` desktop) were measured under local Windows CPU load (`Unattributable` main-thread overhead); Accessibility, Best Practices, and SEO all scored **`100`** (`CLS: 0`). Re-run Lighthouse against the live Vercel URL post-deployment.
 
 ---
 

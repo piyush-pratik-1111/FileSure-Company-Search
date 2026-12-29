@@ -62,7 +62,7 @@ export function SearchBar({
               aria-describedby={
                 truncatedOriginalLength !== null ? 'search-truncation-notice' : 'search-input-hint'
               }
-              className={`h-12 w-full rounded-lg border border-slate-300 bg-white pl-9 text-sm text-slate-900 shadow-xs transition-colors placeholder:text-slate-400 hover:border-slate-400 focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15 focus:outline-none sm:pl-11 sm:text-[15px] ${
+              className={`h-12 w-full rounded-lg border border-slate-300 bg-white pl-9 text-sm text-slate-900 shadow-xs transition-colors placeholder:text-slate-500 hover:border-slate-400 focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15 focus:outline-none sm:pl-11 sm:text-[15px] ${
                 value.length > 0 ? 'pr-10 sm:pr-11' : 'pr-3'
               }`}
             />
@@ -71,7 +71,7 @@ export function SearchBar({
                 type="button"
                 onClick={handleClear}
                 aria-label="Clear search query"
-                className="absolute top-1/2 right-1.5 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+                className="absolute top-1/2 right-1.5 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>

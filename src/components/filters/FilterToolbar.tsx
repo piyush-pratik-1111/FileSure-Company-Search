@@ -115,7 +115,7 @@ export function FilterToolbar({
               type="button"
               onClick={() => onStateChange(null)}
               className="inline-flex items-center gap-1 rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 font-medium text-teal-900 transition-colors hover:bg-teal-100"
-              aria-label={`Remove state filter ${selectedState}`}
+              aria-label={`State: ${selectedState}, remove filter`}
             >
               <span>State: {selectedState}</span>
               <X className="h-3 w-3" aria-hidden="true" />
@@ -126,7 +126,7 @@ export function FilterToolbar({
               type="button"
               onClick={() => onStatusChange(null)}
               className="inline-flex items-center gap-1 rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 font-medium text-teal-900 transition-colors hover:bg-teal-100"
-              aria-label={`Remove status filter ${selectedStatus}`}
+              aria-label={`Status: ${selectedStatus}, remove filter`}
             >
               <span>Status: {selectedStatus}</span>
               <X className="h-3 w-3" aria-hidden="true" />

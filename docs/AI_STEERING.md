@@ -227,4 +227,33 @@ Truthful, chronological record of actual development instructions, AI-proposed d
   - `npm run build`: exited 0 (`dist/index.html` 0.64 kB, CSS 26.23 kB / 6.27 kB gz, JS 436.31 kB / 113.08 kB gz).
   - `npm run test:e2e`: **12/12 passed** (`desktop-chromium` + `mobile-chromium`, zero console errors, zero overflow at `320px`).
 - **Actual outcome:** All actionable local code/formatting/touch-target issues fixed; live deployment remains the single P0 item requiring human GitHub/Vercel authorization.
-- **Related Git commit:** Committed as `chore: format codebase, add prettierignore, and refine mobile touch target`.
+- **Related Git commit:** `82bf901`
+
+---
+
+## Entry 9 — Final Release Engineering, Accessibility & Lighthouse Audit
+
+- **Date and checkpoint:** 2026-12-29 — Final release readiness (post-Checkpoint 4)
+- **User instruction:** Complete final release tasks: Lighthouse audit, `@axe-core/playwright` desktop/mobile audits, fix real a11y/perf issues, review/fix facet counts during active searches, SHA-256 compare & remove duplicate root `companies.csv`, review `.gitignore`, verify tracked files, rerun full validation suite, update docs, commit, and provide GitHub + Vercel deploy steps.
+- **Issues found & fixed:**
+  1. **Duplicate root CSV:** SHA-256 confirmed `companies.csv` == `data/companies.csv` (`FAD7D590EC092E0FD3C67A2CD499B39F7E7A84906CFC5357FDE6277B1A572E09`); deleted redundant root `companies.csv`.
+  2. **Misleading facet counts during active search:** Replaced static dataset-wide dropdown counts in `useCompanySearch.ts` with single-pass cross-filtered `stateFacetCounts` & `statusFacetCounts` (+1 integration test).
+  3. **`@axe-core/playwright` WCAG 2.2 AA violations (2 real serious issues):**
+     - `color-contrast`: `Footer.tsx` `text-slate-400` → `text-slate-600` (and `SearchBar.tsx` placeholder/clear button `text-slate-400 → text-slate-500`).
+     - `label-content-name-mismatch` (SC 2.5.3): `FilterToolbar.tsx` active filter chip `aria-label` updated to include visible text verbatim (`"State: Gujarat, remove filter"` / `"Status: ..., remove filter"`).
+  4. **Lighthouse fixes:** Added `public/favicon.svg` + `<link rel="icon">` (eliminated 404 console error, Best Practices `96 → 100`), added `public/robots.txt` (SEO `91 → 100`), and deferred `createSearchEngine()` + 600-item sort lazily until first search/filter/browse (`index.js` mobile scripting `799 ms → 579 ms`, −27.5%).
+  5. **`.gitignore` hardened:** Added `*.tsbuildinfo`, `lighthouse-report*.json`, `lighthouse-report*.html`.
+  6. **Playwright config resilience:** Set `timeout: 60_000` and `webServer.timeout: 60_000`.
+- **Verification performed (automated):**
+  - `npm run format:check`: **PASS**
+  - `npm run typecheck`: **PASS**
+  - `npm run lint`: **PASS**
+  - `npm run test`: **51/51 passed** (`dataset`: 9, `search`: 30, `app`: 12)
+  - `npm run benchmark`: Eval Top-1 `91.6%`, Top-5 `100.0%`, MRR `0.950`, FP `0.0%` (loaded run avg `50.40 ms` / p95 `100.53 ms`; prior unloaded run `10.68 ms` / `21.96 ms`)
+  - `npm run build`: **PASS** (`index.html` `0.70 kB`, CSS `26.23 kB / 6.27 kB gz`, JS `437.23 kB / 113.34 kB gz`)
+  - `npx playwright test --workers=2`: **18/18 passed** (12 E2E + 6 `@axe-core/playwright` WCAG 2.2 AA suites, **0 violations** desktop & mobile)
+  - Lighthouse Mobile (after): Perf `66*`, A11y **`100`**, Best Practices **`100`**, SEO **`100`**, CLS **`0`**, FCP/LCP `1.5 s`
+  - Lighthouse Desktop (after): Perf `76*`, A11y **`100`**, Best Practices **`100`**, SEO **`100`**, CLS **`0`**, FCP/LCP `0.9 s`
+  - \*Local Performance/TBT affected by Windows host CPU load (`Unattributable` 4.4s mobile / 0.7s desktop); re-run against live Vercel URL post-deploy.
+- **Actual outcome:** Repository is spotless, formatted, release-ready, and waiting only for GitHub push + Vercel import.
+- **Related Git commit:** `chore: complete accessibility, Lighthouse, and release readiness audit`

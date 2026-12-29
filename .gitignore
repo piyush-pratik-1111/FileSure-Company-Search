@@ -10,3 +10,6 @@ Thumbs.db
 .env.*
 !.env.example
 .vite
+*.tsbuildinfo
+lighthouse-report*.json
+lighthouse-report*.html

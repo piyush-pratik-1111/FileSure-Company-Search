@@ -16,6 +16,8 @@ function App() {
     meta,
     states,
     statuses,
+    stateFacetCounts,
+    statusFacetCounts,
     maxQueryLength,
     inputValue,
     inputTruncatedLength,
@@ -94,8 +96,8 @@ function App() {
           <FilterToolbar
             states={states}
             statuses={statuses}
-            stateCounts={meta.stateCounts}
-            statusCounts={meta.statusCounts}
+            stateCounts={stateFacetCounts}
+            statusCounts={statusFacetCounts}
             selectedState={stateFilter}
             selectedStatus={statusFilter}
             sortMode={sortMode}

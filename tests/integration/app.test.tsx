@@ -159,6 +159,17 @@ describe('FileSure Company Search integration', () => {
     expect(screen.getAllByRole('article').length).toBeGreaterThan(0);
   });
 
+  it('updates state and status facet counts to match active search context', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole('button', { name: 'Manthan Logistics' }));
+    const stateSelect = screen.getByLabelText(/^state$/i);
+    expect(
+      within(stateSelect).getByRole('option', { name: /karnataka \(1\)/i }),
+    ).toBeInTheDocument();
+  });
+
   it('paginates browse-all results after filtering', async () => {
     const user = userEvent.setup();
     render(<App />);

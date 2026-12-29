@@ -4,15 +4,15 @@ Two-day execution plan organized sequentially with four mandatory human-review c
 
 ## Status Summary
 
-| Phase   | Scope                                     | Status                      | Checkpoint                  |
-| ------- | ----------------------------------------- | --------------------------- | --------------------------- |
-| Phase 0 | Dataset inspection and planning           | Completed                   | —                           |
-| Phase 1 | Project foundation & data pipeline        | Completed (approved)        | **Checkpoint 1 (approved)** |
-| Phase 2 | Hybrid search engine & benchmark          | Completed (approved)        | **Checkpoint 2 (approved)** |
-| Phase 3 | Responsive frontend UI & URL sync         | Completed (approved)        | —                           |
-| Phase 4 | Edge cases, accessibility & mobile polish | Completed (approved)        | **Checkpoint 3 (approved)** |
-| Phase 5 | QA, Playwright E2E, perf & lint           | Completed                   | —                           |
-| Phase 6 | Documentation, screenshots & deployment   | Completed (awaiting deploy) | **Checkpoint 4 (audited)**  |
+| Phase   | Scope                                     | Status                           | Checkpoint                  |
+| ------- | ----------------------------------------- | -------------------------------- | --------------------------- |
+| Phase 0 | Dataset inspection and planning           | Completed                        | —                           |
+| Phase 1 | Project foundation & data pipeline        | Completed (approved)             | **Checkpoint 1 (approved)** |
+| Phase 2 | Hybrid search engine & benchmark          | Completed (approved)             | **Checkpoint 2 (approved)** |
+| Phase 3 | Responsive frontend UI & URL sync         | Completed (approved)             | —                           |
+| Phase 4 | Edge cases, accessibility & mobile polish | Completed (approved)             | **Checkpoint 3 (approved)** |
+| Phase 5 | QA, Playwright E2E, perf & lint           | Completed                        | —                           |
+| Phase 6 | Documentation, screenshots & deployment   | Release-ready (awaiting publish) | **Checkpoint 4 (complete)** |
 
 ---
 
@@ -83,7 +83,8 @@ Two-day execution plan organized sequentially with four mandatory human-review c
 - [x] Capture 7 genuine screenshots in `screenshots/` via `npm run capture:screenshots`.
 - [x] Prepare `vercel.json` (static SPA routing + security headers; zero secrets required).
 - [x] Update `docs/AI_STEERING.md` truthfully.
-- [ ] Manual deployment to Vercel (requires GitHub push + user Vercel account authorization).
+- [x] Final release engineering: `@axe-core/playwright` (`18/18` passing, `0` violations), Lighthouse (`100` A11y / `100` Best Practices / `100` SEO), cross-filtered facet counts, lazy engine init, duplicate root CSV removed, `.gitignore` hardened.
+- [ ] Publish to GitHub & deploy to Vercel (manual step requiring user account authorization).
 - [x] Stop for **Human Review Checkpoint 4**.
 
 ---

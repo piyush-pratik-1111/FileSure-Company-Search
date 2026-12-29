@@ -8,9 +8,9 @@ Two-day execution plan organized sequentially with four mandatory human-review c
 |---|---|---|---|
 | Phase 0 | Dataset inspection and planning | Completed | — |
 | Phase 1 | Project foundation & data pipeline | Completed (approved) | **Checkpoint 1 (approved)** |
-| Phase 2 | Hybrid search engine & benchmark | Completed (awaiting review) | **Checkpoint 2 (STOPPED)** |
-| Phase 3 | Responsive frontend UI & URL sync | Pending | — |
-| Phase 4 | Edge cases, accessibility & mobile polish | Pending | Checkpoint 3 |
+| Phase 2 | Hybrid search engine & benchmark | Completed (approved) | **Checkpoint 2 (approved)** |
+| Phase 3 | Responsive frontend UI & URL sync | Completed (awaiting review) | — |
+| Phase 4 | Edge cases, accessibility & mobile polish | Completed (awaiting review) | **Checkpoint 3 (STOPPED)** |
 | Phase 5 | QA, Playwright E2E, perf & lint | Pending | — |
 | Phase 6 | Documentation, screenshots & deployment | Pending | Checkpoint 4 |
 
@@ -48,25 +48,26 @@ Two-day execution plan organized sequentially with four mandatory human-review c
 - [x] Reproducible benchmark (`scripts/benchmark-search.ts`) with tuning & evaluation splits and `docs/SEARCH_QUALITY.md`.
 - [x] Stop for **Human Review Checkpoint 2**.
 
-## Phase 3 — User Interface Implementation (Pending)
+## Phase 3 — User Interface Implementation (Completed)
 
-- [ ] FileSure-inspired clean design tokens (navy/teal accents, neutral surfaces, Inter font fallback).
-- [ ] Header, hero search form, example queries derived from real dataset.
-- [ ] State & status filter controls + active filter chips + clear actions.
-- [ ] Result cards displaying name, CIN (with copy action), state, status badge (text + icon), incorporation date, paid-up capital (INR), and former name when relevant.
-- [ ] Match explanation badges and safe React-node text highlighting.
-- [ ] Relevance & alphabetical sorting, pagination/load-more.
-- [ ] URL query parameter sync (`q`, `state`, `status`, `sort`) with back/forward support.
+- [x] FileSure-inspired clean design tokens (navy `#0f2744` / teal `#0f766e` accents, neutral surfaces, Inter font fallback).
+- [x] Header, focused search hero, real example queries derived from dataset, Footer with fictional-dataset notice.
+- [x] State & status filter controls (dynamic counts) + active filter chips + independent clear actions.
+- [x] Result cards displaying name, CIN (with accessible copy action), state, status badge (text + icon), incorporation date, paid-up capital (`en-IN`), former name callout, and shared-name disambiguation cue.
+- [x] Match explanation pills (exact / former name / approximate CIN warning) and safe React-node text highlighting (`HighlightText`).
+- [x] Relevance & alphabetical sorting, accessible pagination (20 per page).
+- [x] URL query parameter sync (`q`, `state`, `status`, `sort`) with `replaceState` on typing, `pushState` on explicit actions, and `popstate` back/forward support.
 
-## Phase 4 — Edge Cases, Responsiveness & Accessibility (Pending)
+## Phase 4 — Edge Cases, Responsiveness & Accessibility (Completed — Checkpoint 3)
 
-- [ ] Initial empty state with Browse All and real example queries.
-- [ ] No-results vs filtered-out no-results states with recovery actions.
-- [ ] Conservative clickable "Did you mean" suggestions.
-- [ ] Query length limit (200 chars), whitespace-only, special/Unicode chars, pasted text.
-- [ ] Responsive verification across 320, 375, 390, 768, 1024, 1440 px.
-- [ ] WCAG 2.2 AA review: labels, focus styles, live region announcements, contrast, reduced motion.
-- [ ] Stop for **Human Review Checkpoint 3**.
+- [x] Initial welcome state with 3-method guide, Browse All 600, and real example queries.
+- [x] Invalid punctuation-only query state (`isInvalidQuery`).
+- [x] True no-results vs filtered-out no-results states with recovery actions.
+- [x] Conservative clickable "Did you mean" suggestions + shorter-name tip.
+- [x] Query length limit (200 chars) visibly clamped without silent HTML `maxLength` drop (works on typing, paste, and URL params).
+- [x] Skip link, semantic landmarks, `aria-live="polite"` result announcements, icon+text status badges, `prefers-reduced-motion` support, responsive wrapping for 320px+.
+- [x] Integration tests (`tests/integration/app.test.tsx` — 11 tests; 50 total tests passing).
+- [x] Stop for **Human Review Checkpoint 3**.
 
 ## Phase 5 — Quality Assurance & Optimization (Pending)
 

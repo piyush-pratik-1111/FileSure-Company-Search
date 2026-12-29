@@ -102,7 +102,7 @@ Truthful, chronological record of actual development instructions, AI-proposed d
   3. **Legal-stopword guard (`src/lib/search/rank.ts`, `src/lib/search/suggestions.ts`):** Stopped legal-suffix-only queries (`"Private Limited"`, `"Pvt Ltd"`) from suggesting dead-end `"Private"`.
   4. **Invalid punctuation-only query flag (`src/lib/search/types.ts`, `src/lib/search/index.ts`):** Added `isInvalidQuery: boolean` so `"@@@"` returns `0` results cleanly instead of triggering `browse` (600 records).
   5. Verified `"udayan traiding"` returned `0` legitimately because `Udayan Trading` does not exist in `data/companies.csv`.
-- **Human feedback or decision:** Human requested the IR specialist audit. Explicit authorization to proceed to Phase 3 is *still pending*.
+- **Human feedback or decision:** Human requested the IR specialist audit, reviewed Checkpoint 2 results, and authorized continuation (`proceed`) to Phase 3 & Phase 4.
 - **Changes implemented:** Updated `src/lib/search/{types,similarity,rank,suggestions,index}.ts`, `tests/unit/search.test.ts` (expanded 27 → 30 search tests; 39 total unit tests), and `docs/SEARCH_QUALITY.md`.
 - **Verification performed (automated):**
   - `npm run typecheck`: exited 0.
@@ -113,4 +113,30 @@ Truthful, chronological record of actual development instructions, AI-proposed d
     - Eval: Top-1 `91.6%`, Top-5 `100.0%`, MRR `0.950`, FP `0.0%`, latency avg `15.59 ms` / p95 `31.64 ms` (down from `16.55 / 33.65 ms`).
   - Exhaustive 90 `old_name` audit: `0` missed, `0` buried below Top-5, `0` non-colliding outside top tier, `0` colliding beating current name, `0` missed after `Pvt Ltd` ↔ `Private Limited` swap.
 - **Actual outcome:** Substantially tighter precision on multi-word typos, consistent unknown-word handling, zero dead-end suggestions, and faster benchmark latencies while maintaining `100.0%` Top-5 and `0.0%` FP rate.
-- **Related Git commit:** Committed as `fix: improve search ranking precision and invalid query handling` (see `git log --oneline`).
+- **Related Git commit:** `dab1e2e`
+
+---
+
+## Entry 5 — Phase 3 & Phase 4 UI, Filters, Edge Cases & Accessibility
+
+- **Date and checkpoint:** 2026-12-29 — Preparing for **Checkpoint 3** (UI/UX & Edge Cases)
+- **User instruction:** `proceed` (authorized advancing past Checkpoint 2 into Phases 3 and 4).
+- **Problem or objective:** Build a calm, professional, FileSure-inspired responsive search interface connected to the Phase 2 hybrid search engine with URL sync, filters, disambiguated cards, safe highlighting, accessible edge states, and integration tests.
+- **AI-proposed solution:**
+  - Navy (`#0f2744`) + teal (`#0f766e`) corporate palette on `slate-50` surface, `Inter` fallback font, tabular numerals for CINs/dates/INR capital, zero fake badges or marketing bloat.
+  - All 7 real CSV fields displayed directly on each card so identically named companies are immediately distinguishable; dynamic `Shared name · N entities` cue shown when duplicates appear in results.
+  - Safe React text-node highlighting (`HighlightText.tsx`, zero `dangerouslySetInnerHTML`).
+  - Omitted HTML `maxLength={200}` intentionally so pasting > 200 chars visibly triggers the truncation banner instead of silent browser cropping.
+  - URL sync (`q`, `state`, `status`, `sort`) uses `replaceState` for debounced typing (~120ms) and `pushState` for explicit actions, plus `popstate` back/forward restoration.
+  - Distinct states for Welcome, Invalid punctuation-only (`isInvalidQuery`), Filtered-out no-results (`unfilteredTotal > 0`), and True no-results with conservative clickable suggestions.
+- **Human feedback or decision:** *Pending — waiting for Human Review Checkpoint 3.*
+- **Issues discovered & fixed during Phase 3/4:**
+  - 3 integration test selector/mock failures on first run: `findByText` matched both the accessible `sr-only` `role="status"` live region and the visible `<h2>` heading (fixed to `findByRole('heading', ...)`), and `userEvent.setup()` overrode `navigator.clipboard` in jsdom (fixed by spying on `navigator.clipboard.writeText` after `userEvent.setup()`).
+- **Verification performed (automated):**
+  - `npm run typecheck`: exited 0.
+  - `npm run lint`: exited 0.
+  - `npm run test`: **50/50 tests passed** (`dataset.test.ts`: 9, `search.test.ts`: 30, `app.test.tsx`: 11).
+  - `npm run build`: exited 0 (`dist/index.html` 0.64 kB, CSS 25.36 kB / gzip 6.09 kB, JS 436.33 kB / gzip 113.01 kB).
+  - Note: Visual browser/Playwright responsive screenshot verification across 320–1440px is queued for Phase 5.
+- **Actual outcome:** Complete responsive UI with all edge cases and 50 passing unit + integration tests.
+- **Related Git commit:** Committed in two milestone commits (`feat: build responsive company search interface` and `feat: add filters, edge states, URL sync, and integration tests`).

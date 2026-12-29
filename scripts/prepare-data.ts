@@ -73,9 +73,7 @@ function isValidIsoCalendarDate(value: string): boolean {
   const day = Number(match[3]);
   const date = new Date(Date.UTC(year, month - 1, day));
   return (
-    date.getUTCFullYear() === year &&
-    date.getUTCMonth() === month - 1 &&
-    date.getUTCDate() === day
+    date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
   );
 }
 
@@ -170,11 +168,15 @@ export function parseAndValidateCompaniesCsv(
     }
 
     if (!INTEGER_REGEX.test(rawCapital)) {
-      throw new Error(`Row ${rowNum}: paid_up_capital_inr must be a non-negative integer: ${rawCapital}`);
+      throw new Error(
+        `Row ${rowNum}: paid_up_capital_inr must be a non-negative integer: ${rawCapital}`,
+      );
     }
     const paidUpCapital = Number(rawCapital);
     if (!Number.isSafeInteger(paidUpCapital)) {
-      throw new Error(`Row ${rowNum}: paid_up_capital_inr exceeds safe integer range: ${rawCapital}`);
+      throw new Error(
+        `Row ${rowNum}: paid_up_capital_inr exceeds safe integer range: ${rawCapital}`,
+      );
     }
 
     records.push({
@@ -207,15 +209,16 @@ export function parseAndValidateCompaniesCsv(
   records.sort((a, b) => compareStringsDeterministic(a.company_number, b.company_number));
 
   const currentNameLowerSet = new Set(records.map((r) => r.name.toLowerCase()));
-  const currentNameCanonicalSet = new Set(records.map((r) => canonicalizeForCollisionCheck(r.name)));
+  const currentNameCanonicalSet = new Set(
+    records.map((r) => canonicalizeForCollisionCheck(r.name)),
+  );
 
   const oldNameMatchesCurrentNameCount = records.filter(
     (r) => r.old_name !== null && currentNameLowerSet.has(r.old_name.toLowerCase()),
   ).length;
   const oldNameMatchesCurrentNameNormalizedCount = records.filter(
     (r) =>
-      r.old_name !== null &&
-      currentNameCanonicalSet.has(canonicalizeForCollisionCheck(r.old_name)),
+      r.old_name !== null && currentNameCanonicalSet.has(canonicalizeForCollisionCheck(r.old_name)),
   ).length;
 
   const duplicateNameCount = [...nameCounts.values()].filter((count) => count > 1).length;

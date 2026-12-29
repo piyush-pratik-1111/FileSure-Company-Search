@@ -36,12 +36,17 @@ export interface TextSegment {
  * Split original text into plain and highlighted segments based on reliably matched
  * tokens returned by the search engine. Avoids highlighting unmapped fuzzy noise.
  */
-export function buildHighlightSegments(text: string, matchedTokens: readonly string[]): TextSegment[] {
+export function buildHighlightSegments(
+  text: string,
+  matchedTokens: readonly string[],
+): TextSegment[] {
   if (!text || matchedTokens.length === 0) {
     return [{ text, highlighted: false }];
   }
 
-  const normalizedTerms = [...new Set(matchedTokens.map((t) => t.trim()).filter((t) => t.length >= 2))];
+  const normalizedTerms = [
+    ...new Set(matchedTokens.map((t) => t.trim()).filter((t) => t.length >= 2)),
+  ];
   if (normalizedTerms.length === 0) {
     return [{ text, highlighted: false }];
   }

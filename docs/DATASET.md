@@ -12,15 +12,15 @@
 
 ## Exact Schema (7 Columns)
 
-| Column | Type in JSON | Nullable | Description |
-|---|---|---|---|
-| `company_number` | `string` | No | Unique 21-character Indian CIN (`^[UL]\d{5}[A-Z]{2}\d{4}[A-Z]{3}\d{6}$`) |
-| `name` | `string` | No | Registered legal company name |
-| `old_name` | `string \| null` | Yes | Former registered company name (`null` when empty in CSV) |
-| `state` | `string` | No | State / union territory of registration |
-| `incorporated` | `string` | No | Incorporation date in ISO `YYYY-MM-DD` format |
-| `status` | `string` | No | Company registry status |
-| `paid_up_capital_inr` | `number` | No | Paid-up capital in Indian Rupees (integer) |
+| Column                | Type in JSON     | Nullable | Description                                                              |
+| --------------------- | ---------------- | -------- | ------------------------------------------------------------------------ |
+| `company_number`      | `string`         | No       | Unique 21-character Indian CIN (`^[UL]\d{5}[A-Z]{2}\d{4}[A-Z]{3}\d{6}$`) |
+| `name`                | `string`         | No       | Registered legal company name                                            |
+| `old_name`            | `string \| null` | Yes      | Former registered company name (`null` when empty in CSV)                |
+| `state`               | `string`         | No       | State / union territory of registration                                  |
+| `incorporated`        | `string`         | No       | Incorporation date in ISO `YYYY-MM-DD` format                            |
+| `status`              | `string`         | No       | Company registry status                                                  |
+| `paid_up_capital_inr` | `number`         | No       | Paid-up capital in Indian Rupees (integer)                               |
 
 No columns were invented or removed from the source CSV.
 
@@ -37,27 +37,27 @@ No columns were invented or removed from the source CSV.
 
 ### States (10)
 
-| State | Code | Count |
-|---|---|---:|
-| Delhi | DL | 70 |
-| Uttar Pradesh | UP | 70 |
-| Gujarat | GJ | 67 |
-| Rajasthan | RJ | 65 |
-| Karnataka | KA | 62 |
-| Maharashtra | MH | 60 |
-| West Bengal | WB | 57 |
-| Kerala | KL | 52 |
-| Tamil Nadu | TN | 52 |
-| Telangana | TG | 45 |
+| State         | Code | Count |
+| ------------- | ---- | ----: |
+| Delhi         | DL   |    70 |
+| Uttar Pradesh | UP   |    70 |
+| Gujarat       | GJ   |    67 |
+| Rajasthan     | RJ   |    65 |
+| Karnataka     | KA   |    62 |
+| Maharashtra   | MH   |    60 |
+| West Bengal   | WB   |    57 |
+| Kerala        | KL   |    52 |
+| Tamil Nadu    | TN   |    52 |
+| Telangana     | TG   |    45 |
 
 ### Statuses (4)
 
-| Status | Count |
-|---|---:|
-| Active | 339 |
-| Amalgamated | 91 |
-| Strike Off | 85 |
-| Under Liquidation | 85 |
+| Status            | Count |
+| ----------------- | ----: |
+| Active            |   339 |
+| Amalgamated       |    91 |
+| Strike Off        |    85 |
+| Under Liquidation |    85 |
 
 ### Incorporation Date & Capital Ranges
 
@@ -95,6 +95,7 @@ No columns were invented or removed from the source CSV.
 ## Preprocessing & Integrity Verification
 
 `npm run prepare:data` runs `scripts/prepare-data.ts`:
+
 - Reads `data/companies.csv` as UTF-8, strips BOM if present.
 - Parses with Papa Parse (`header: true`, `skipEmptyLines: true`, strings preserved).
 - Validates every row against the observed 7-column schema (non-empty strings, CIN regex, ISO date, valid finite capital number, state/CIN consistency reporting).

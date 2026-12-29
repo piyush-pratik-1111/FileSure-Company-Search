@@ -4,7 +4,7 @@ Client-side company search application built for the FileSure internship selecti
 
 Designed for Chartered Accountants, lawyers, business owners, and compliance professionals who need to find entities reliably despite typos, abbreviations, former names, or duplicate registered names.
 
-> **Live deployment:** *Pending manual Vercel deployment* (see [Deployment](#deployment) below — `vercel.json` is preconfigured, no live URL is claimed until deployed and verified).
+> **Live deployment:** _Pending manual Vercel deployment_ (see [Deployment](#deployment) below — `vercel.json` is preconfigured, no live URL is claimed until deployed and verified).
 
 ---
 
@@ -73,6 +73,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full diagram and layer 
 ## Search Algorithm Summary
 
 The pure-TypeScript engine in `src/lib/search/` initializes once and ranks deterministically across 11 tiers:
+
 1. Exact CIN (`exact_cin`)
 2. Exact current name (`exact_name`)
 3. Normalized exact current name (`normalized_name` — `Pvt Ltd` ↔ `Private Limited`, `(India)` ↔ `India`)
@@ -138,6 +139,7 @@ npm run capture:screenshots
 ## Deployment
 
 ### Vercel (recommended)
+
 1. Push this repository to GitHub.
 2. Import the repository in [Vercel](https://vercel.com/new).
 3. Vercel automatically detects Vite and [`vercel.json`](vercel.json) (`buildCommand: npm run build`, `outputDirectory: dist`).
@@ -167,4 +169,4 @@ npm run capture:screenshots
 - [docs/TEST_REPORT.md](docs/TEST_REPORT.md) — Verified test, E2E, and build results
 - [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) — Two-minute demo walkthrough
 
-*AI-assisted development disclosure:* This project was developed iteratively using an AI coding assistant under human-reviewed checkpoints (Checkpoint 1 architecture audit, Checkpoint 2 IR specialist audit, Checkpoint 3 live-browser product design audit, Checkpoint 4 final audit). Actual prompts, decisions, failures, and automated verifications are documented honestly in [docs/AI_STEERING.md](docs/AI_STEERING.md).
+_AI-assisted development disclosure:_ This project was developed iteratively using an AI coding assistant under human-reviewed checkpoints (Checkpoint 1 architecture audit, Checkpoint 2 IR specialist audit, Checkpoint 3 live-browser product design audit, Checkpoint 4 final audit). Actual prompts, decisions, failures, and automated verifications are documented honestly in [docs/AI_STEERING.md](docs/AI_STEERING.md).

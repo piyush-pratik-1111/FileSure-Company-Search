@@ -149,7 +149,10 @@ function App() {
                   {response.query ? (
                     <>
                       {' '}
-                      matching <span className="font-medium text-slate-900">&ldquo;{response.query}&rdquo;</span>
+                      matching{' '}
+                      <span className="font-medium text-slate-900">
+                        &ldquo;{response.query}&rdquo;
+                      </span>
                     </>
                   ) : hasActiveFilters ? (
                     ' matching selected filters'
@@ -161,7 +164,7 @@ function App() {
                   <button
                     type="button"
                     onClick={clearQuery}
-                    className="-mr-2 inline-flex min-h-[36px] items-center rounded-md px-2 text-xs font-medium text-teal-800 transition-colors hover:bg-teal-50 hover:underline"
+                    className="-mr-2 inline-flex min-h-[44px] items-center rounded-md px-2 text-xs font-medium text-teal-800 transition-colors hover:bg-teal-50 hover:underline sm:min-h-[36px]"
                   >
                     Clear search
                   </button>

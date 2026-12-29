@@ -6,7 +6,9 @@ export function Footer() {
           Fictional sample dataset created for the FileSure internship selection assignment. Not
           official MCA registry records.
         </p>
-        <p className="shrink-0 text-slate-400">Client-side search · No queries leave your browser</p>
+        <p className="shrink-0 text-slate-400">
+          Client-side search · No queries leave your browser
+        </p>
       </div>
     </footer>
   );

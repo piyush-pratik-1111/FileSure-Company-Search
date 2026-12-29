@@ -19,7 +19,10 @@ export function Header({ totalRecords, onResetHome }: HeaderProps) {
             <Building2 className="h-4 w-4" aria-hidden="true" />
           </span>
           <span className="min-w-0 truncate text-sm font-semibold tracking-tight text-slate-900 sm:text-base">
-            FileSure <span className="hidden font-normal text-slate-500 min-[360px]:inline">Company Search</span>
+            FileSure{' '}
+            <span className="hidden font-normal text-slate-500 min-[360px]:inline">
+              Company Search
+            </span>
           </span>
         </button>
 

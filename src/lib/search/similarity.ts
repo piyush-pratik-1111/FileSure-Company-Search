@@ -19,7 +19,9 @@ export function damerauLevenshtein(a: string, b: string, maxDistance?: number): 
     return maxDistance + 1;
   }
 
-  const dp: number[][] = Array.from({ length: lenA + 1 }, () => new Array<number>(lenB + 1).fill(0));
+  const dp: number[][] = Array.from({ length: lenA + 1 }, () =>
+    new Array<number>(lenB + 1).fill(0),
+  );
 
   for (let i = 0; i <= lenA; i += 1) {
     const row = dp[i];

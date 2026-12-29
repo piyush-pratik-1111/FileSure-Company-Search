@@ -1,0 +1,8 @@
+node_modules
+dist
+data
+src/data
+screenshots
+playwright-report
+test-results
+package-lock.json

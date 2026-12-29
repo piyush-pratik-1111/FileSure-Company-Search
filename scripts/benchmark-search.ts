@@ -96,7 +96,11 @@ function abbreviateSuffix(name: string): string {
   return name.replace(/\bPrivate Limited$/i, 'Pvt Ltd').replace(/\bLimited$/i, 'Ltd');
 }
 
-function buildCases(records: CompanyRecord[], seed: number, split: 'tuning' | 'eval'): BenchmarkCase[] {
+function buildCases(
+  records: CompanyRecord[],
+  seed: number,
+  split: 'tuning' | 'eval',
+): BenchmarkCase[] {
   const rng = createRng(seed);
   const cases: BenchmarkCase[] = [];
 
@@ -240,7 +244,11 @@ function buildCases(records: CompanyRecord[], seed: number, split: 'tuning' | 'e
   }
 
   // 9–12. Single-character typos on core names (20 each = 80 typo queries per split)
-  const typoMutators: Array<{ cat: QueryCategory; fn: (w: string, rng: () => number) => string; offset: number }> = [
+  const typoMutators: Array<{
+    cat: QueryCategory;
+    fn: (w: string, rng: () => number) => string;
+    offset: number;
+  }> = [
     { cat: 'typo_delete', fn: mutateDelete, offset: 150 },
     { cat: 'typo_insert', fn: mutateInsert, offset: 170 },
     { cat: 'typo_substitute', fn: mutateSubstitute, offset: 190 },
@@ -407,7 +415,12 @@ function evaluate(cases: BenchmarkCase[], engine: ReturnType<typeof createSearch
     falsePositives: 0,
     latenciesMs: [],
   };
-  const failures: Array<{ category: QueryCategory; query: string; expected: string[]; gotTop3: string[] }> = [];
+  const failures: Array<{
+    category: QueryCategory;
+    query: string;
+    expected: string[];
+    gotTop3: string[];
+  }> = [];
 
   for (const tc of cases) {
     const cat = byCategory.get(tc.category) ?? {
@@ -472,7 +485,9 @@ function evaluate(cases: BenchmarkCase[], engine: ReturnType<typeof createSearch
         category: tc.category,
         query: tc.query,
         expected: [...tc.expectedCins].slice(0, 2),
-        gotTop3: res.results.slice(0, 3).map((r) => `${r.company.company_number}:${r.company.name} (${r.match.type})`),
+        gotTop3: res.results
+          .slice(0, 3)
+          .map((r) => `${r.company.company_number}:${r.company.name} (${r.match.type})`),
       });
     }
   }
@@ -492,7 +507,9 @@ function printSplitReport(label: string, result: ReturnType<typeof evaluate>): v
   const avgLat = sortedLat.reduce((a, b) => a + b, 0) / Math.max(1, sortedLat.length);
   const p95Lat = percentile(sortedLat, 95);
 
-  console.log(`\n=== ${label} (${overall.total} queries: ${positiveTotal} positive, ${overall.negativeCount} negative) ===`);
+  console.log(
+    `\n=== ${label} (${overall.total} queries: ${positiveTotal} positive, ${overall.negativeCount} negative) ===`,
+  );
   console.log(`Category         | Queries | Top-1   | Top-5   | MRR    | FP Rate`);
   console.log(`-----------------+---------+---------+---------+--------+--------`);
   for (const [cat, m] of byCategory.entries()) {
@@ -515,7 +532,9 @@ function printSplitReport(label: string, result: ReturnType<typeof evaluate>): v
   console.log(`Failures (missed Top-5 or negative FP): ${failures.length}`);
   if (failures.length > 0) {
     for (const f of failures.slice(0, 12)) {
-      console.log(`  [${f.category}] "${f.query}" -> expected: ${f.expected.join(', ') || 'NONE'} | got: ${f.gotTop3.join(' | ') || 'NONE'}`);
+      console.log(
+        `  [${f.category}] "${f.query}" -> expected: ${f.expected.join(', ') || 'NONE'} | got: ${f.gotTop3.join(' | ') || 'NONE'}`,
+      );
     }
   }
 }

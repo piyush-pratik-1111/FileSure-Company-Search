@@ -97,8 +97,10 @@ describe('dataset preprocessing & integrity', () => {
   });
 
   it('produces identical output ordering regardless of CSV row order', () => {
-    const rowA = 'U12345MH2020PTC000002,Beta Private Limited,,Maharashtra,2020-01-15,Active,1000000';
-    const rowB = 'U12345MH2020PTC000001,Alpha Private Limited,,Maharashtra,2020-01-15,Active,1000000';
+    const rowA =
+      'U12345MH2020PTC000002,Beta Private Limited,,Maharashtra,2020-01-15,Active,1000000';
+    const rowB =
+      'U12345MH2020PTC000001,Alpha Private Limited,,Maharashtra,2020-01-15,Active,1000000';
     const header = 'company_number,name,old_name,state,incorporated,status,paid_up_capital_inr\n';
     const res1 = parseAndValidateCompaniesCsv(Buffer.from(`${header}${rowA}\n${rowB}\n`, 'utf8'));
     const res2 = parseAndValidateCompaniesCsv(Buffer.from(`${header}${rowB}\n${rowA}\n`, 'utf8'));

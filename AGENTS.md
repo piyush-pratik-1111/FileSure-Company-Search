@@ -9,6 +9,7 @@ Build a production-quality, client-side company search application for the FileS
 Primary users: Chartered Accountants, lawyers, business owners, and compliance professionals.
 
 Core requirements:
+
 - Find companies by registered name, former name (`old_name`), or company number (`company_number`), even with spelling mistakes.
 - Show enough information to distinguish identical and similar company names (132 duplicate exact names exist in the dataset).
 - Filter by `state` and `status` independently and together.

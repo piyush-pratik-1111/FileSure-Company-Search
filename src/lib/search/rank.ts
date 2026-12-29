@@ -112,7 +112,9 @@ function evaluateNameField(
       matchedText: originalText,
       isFormerNameMatch: isFormer,
       isApproximate: false,
-      explanation: isFormer ? 'Former name match (normalized)' : 'Registered name match (normalized)',
+      explanation: isFormer
+        ? 'Former name match (normalized)'
+        : 'Registered name match (normalized)',
       matchedTokens: targetNorm.tokens,
       editDistance: 0,
     };
@@ -207,7 +209,9 @@ function evaluateNameField(
       matchedTokens:
         alignment.matchedTargetTokens.length > 0
           ? alignment.matchedTargetTokens
-          : targetNorm.coreTokens.filter((t) => queryCoreStr.includes(t) || t.startsWith(queryCoreStr)),
+          : targetNorm.coreTokens.filter(
+              (t) => queryCoreStr.includes(t) || t.startsWith(queryCoreStr),
+            ),
       editDistance: 0,
     };
   }
@@ -270,7 +274,9 @@ function evaluateNameField(
     const maxAvgDist = effectiveQueryTokens.length === 1 ? 2 : 1.5;
     const avgDist = alignment.totalEditDistance / effectiveQueryTokens.length;
     const isHighConfidence =
-      avgDist <= maxAvgDist && alignment.avgTokenSimilarity >= 0.72 && alignment.weightedCoverage >= 0.72;
+      avgDist <= maxAvgDist &&
+      alignment.avgTokenSimilarity >= 0.72 &&
+      alignment.weightedCoverage >= 0.72;
 
     if (isHighConfidence) {
       return {
@@ -447,7 +453,9 @@ function evaluateCinCandidates(
         matchedText: entry.record.company_number,
         isFormerNameMatch: false,
         isApproximate: false,
-        explanation: isSuffix ? 'Matching company number suffix' : 'Matching company number segment',
+        explanation: isSuffix
+          ? 'Matching company number suffix'
+          : 'Matching company number segment',
         matchedTokens: [cinQuery],
         editDistance: 0,
       });

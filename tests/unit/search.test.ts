@@ -111,9 +111,7 @@ describe('exact, former-name, collision, and duplicate-name ranking', () => {
     );
     expect(lastExactCurrentIdx).toBeGreaterThanOrEqual(0);
     expect(firstNonCurrentIdx).toBeGreaterThan(lastExactCurrentIdx);
-    const formerHit = res.results.find(
-      (r) => r.company.company_number === 'U16488TG1997PTC100685',
-    );
+    const formerHit = res.results.find((r) => r.company.company_number === 'U16488TG1997PTC100685');
     expect(formerHit?.match.isFormerNameMatch).toBe(true);
     expect(formerHit?.match.type).toBe('exact_old_name');
   });
@@ -124,9 +122,7 @@ describe('exact, former-name, collision, and duplicate-name ranking', () => {
     expect(res.results.length).toBeGreaterThan(0);
     expect(res.results[0]?.match.field).toBe('name');
     expect(res.results[0]?.match.type).toBe('normalized_name');
-    const formerHit = res.results.find(
-      (r) => r.company.company_number === 'U11134TN2000PTC130551',
-    );
+    const formerHit = res.results.find((r) => r.company.company_number === 'U11134TN2000PTC130551');
     expect(formerHit?.match.isFormerNameMatch).toBe(true);
     const firstCurrentIdx = res.results.findIndex((r) => r.match.field === 'name');
     const formerIdx = res.results.findIndex(

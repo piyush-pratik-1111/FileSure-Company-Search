@@ -60,9 +60,7 @@ export function SearchBar({
               onChange={(event) => onChange(event.target.value)}
               placeholder="Name, old name, or CIN..."
               aria-describedby={
-                truncatedOriginalLength !== null
-                  ? 'search-truncation-notice'
-                  : 'search-input-hint'
+                truncatedOriginalLength !== null ? 'search-truncation-notice' : 'search-input-hint'
               }
               className={`h-12 w-full rounded-lg border border-slate-300 bg-white pl-9 text-sm text-slate-900 shadow-xs transition-colors placeholder:text-slate-400 hover:border-slate-400 focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15 focus:outline-none sm:pl-11 sm:text-[15px] ${
                 value.length > 0 ? 'pr-10 sm:pr-11' : 'pr-3'
@@ -108,7 +106,10 @@ export function SearchBar({
             role="status"
             className="mt-2 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900"
           >
-            <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" aria-hidden="true" />
+            <AlertCircle
+              className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600"
+              aria-hidden="true"
+            />
             <p>
               Query shortened from <strong>{truncatedOriginalLength}</strong> to{' '}
               <strong>{maxLength}</strong> characters (maximum supported length).

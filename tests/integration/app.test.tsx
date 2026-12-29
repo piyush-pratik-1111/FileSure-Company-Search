@@ -77,7 +77,10 @@ describe('FileSure Company Search integration', () => {
     const user = userEvent.setup();
     render(<App />);
 
-    await user.type(screen.getByLabelText(/search by company name/i), 'U63241UP2023PTC100000{Enter}');
+    await user.type(
+      screen.getByLabelText(/search by company name/i),
+      'U63241UP2023PTC100000{Enter}',
+    );
     await user.selectOptions(screen.getByLabelText(/^state$/i), 'Gujarat');
 
     expect(
@@ -91,13 +94,18 @@ describe('FileSure Company Search integration', () => {
     const user = userEvent.setup();
     render(<App />);
 
-    await user.type(screen.getByLabelText(/search by company name/i), 'Bluepeak Trading Mumbai{Enter}');
+    await user.type(
+      screen.getByLabelText(/search by company name/i),
+      'Bluepeak Trading Mumbai{Enter}',
+    );
     expect(
       await screen.findByRole('heading', { name: /no matching companies found/i }),
     ).toBeInTheDocument();
     expect(screen.getByText(/did you mean/i)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Bluepeak' }));
-    expect(await screen.findByText(/companies/i, { selector: '#results-heading' })).toBeInTheDocument();
+    expect(
+      await screen.findByText(/companies/i, { selector: '#results-heading' }),
+    ).toBeInTheDocument();
   });
 
   it('handles punctuation-only invalid input cleanly', async () => {

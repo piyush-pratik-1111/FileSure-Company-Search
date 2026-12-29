@@ -152,7 +152,12 @@ export function isIdentifierLikeQuery(raw: string): boolean {
   if (/(?:PTC|PLC)\d{2,}/.test(compact) || /\d{4}(?:PTC|PLC)/.test(compact)) return true;
 
   // Mixed alphanumeric with significant digits (≥ 30% digits and length ≥ 6)
-  if (compact.length >= 6 && digitCount >= 3 && letterCount >= 1 && digitCount / compact.length >= 0.3) {
+  if (
+    compact.length >= 6 &&
+    digitCount >= 3 &&
+    letterCount >= 1 &&
+    digitCount / compact.length >= 0.3
+  ) {
     return true;
   }
 

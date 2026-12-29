@@ -39,7 +39,8 @@ export function WelcomeState({ totalRecords, withOldName, onBrowseAll }: Welcome
             Registered name
           </div>
           <p className="mt-1 text-xs leading-relaxed text-slate-600">
-            Handles typos, missing words, reordered terms, <span className="font-medium">Pvt Ltd</span>, and{' '}
+            Handles typos, missing words, reordered terms,{' '}
+            <span className="font-medium">Pvt Ltd</span>, and{' '}
             <span className="font-medium">(India)</span> variations.
           </p>
         </div>
@@ -184,17 +185,12 @@ export function NoResultsState({
   }
 
   return (
-    <section
-      role="status"
-      className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8"
-    >
+    <section role="status" className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8">
       <div className="flex flex-col items-center text-center">
         <div className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-500">
           <SearchX className="h-5 w-5" aria-hidden="true" />
         </div>
-        <h2 className="mt-3 text-base font-semibold text-slate-900">
-          No matching companies found
-        </h2>
+        <h2 className="mt-3 text-base font-semibold text-slate-900">No matching companies found</h2>
         <p className="mt-1.5 max-w-lg text-sm break-words text-slate-600">
           Nothing in the dataset matched{' '}
           <span className="font-medium text-slate-900">&ldquo;{query}&rdquo;</span>.
@@ -226,7 +222,9 @@ export function NoResultsState({
         <p className="font-medium text-slate-700">What to try next:</p>
         <ul className="mt-1.5 list-disc space-y-1 pl-4">
           {wordCount >= 2 && (
-            <li>Try searching with a shorter part of the name (for example, just the first word).</li>
+            <li>
+              Try searching with a shorter part of the name (for example, just the first word).
+            </li>
           )}
           <li>Check for missing or swapped characters in the company number (CIN).</li>
           <li>Try a former company name if the entity was renamed.</li>

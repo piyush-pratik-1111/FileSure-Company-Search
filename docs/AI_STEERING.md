@@ -16,7 +16,7 @@ Truthful, chronological record of actual development instructions, AI-proposed d
   - Observed exact 7-column schema: `company_number`, `name`, `old_name`, `state`, `incorporated`, `status`, `paid_up_capital_inr`.
   - Identified critical domain findings before designing the search engine: 132 duplicate exact names, 90 `old_name` entries (35 using `Pvt Ltd`, 30 colliding with another company's current `name`), 20 names containing `(India)`, 0 duplicate CINs, 100% CIN state/year consistency.
   - Designed a minimal client-side architecture (ADR-001 to ADR-006) with build-time Papa Parse preprocessing (`scripts/prepare-data.ts`) and isolated search module planned for Phase 2.
-- **Human feedback or decision:** *Pending — waiting for Human Review Checkpoint 1.*
+- **Human feedback or decision:** _Pending — waiting for Human Review Checkpoint 1._
 - **Changes implemented:**
   - Created `AGENTS.md`, `PLAN.md`, `docs/DATASET.md`, `docs/DECISIONS.md`, `docs/ARCHITECTURE.md`, and `docs/AI_STEERING.md`.
   - Copied `companies.csv` unchanged to `data/companies.csv` (verified identical SHA-256).
@@ -73,7 +73,7 @@ Truthful, chronological record of actual development instructions, AI-proposed d
   - Ranked suffix-normalized current names (Tier 3) above exact/normalized former names (Tiers 4–5) so all 53 colliding `old_name` entries (including the 23 hidden `Pvt Ltd` collisions found in Checkpoint 1) behave consistently.
   - Never boosts `Active` companies above more relevant inactive companies; tie-breaks strictly by `company_number`.
   - Built reproducible Mulberry32-seeded benchmark (`scripts/benchmark-search.ts`) with separate tuning (`seed 20261228`) and evaluation (`seed 99117733`) splits.
-- **Human feedback or decision:** *Pending — waiting for Human Review Checkpoint 2.*
+- **Human feedback or decision:** _Pending — waiting for Human Review Checkpoint 2._
 - **Issues discovered & fixed during Phase 2:**
   - Latency probe revealed a 200-char pasted query took **`432.64 ms`** because Fuse.js ran Bitap unconditionally even on very long strings and exact lookup hits.
   - Fixed by bounding Fuse.js execution to `4 <= fuseQuery.length <= 36`, `coreTokens.length <= 4`, and skipping Fuse.js when exact/normalized maps already hit.
@@ -129,7 +129,7 @@ Truthful, chronological record of actual development instructions, AI-proposed d
   - Omitted HTML `maxLength={200}` intentionally so pasting > 200 chars visibly triggers the truncation banner instead of silent browser cropping.
   - URL sync (`q`, `state`, `status`, `sort`) uses `replaceState` for debounced typing (~120ms) and `pushState` for explicit actions, plus `popstate` back/forward restoration.
   - Distinct states for Welcome, Invalid punctuation-only (`isInvalidQuery`), Filtered-out no-results (`unfilteredTotal > 0`), and True no-results with conservative clickable suggestions.
-- **Human feedback or decision:** *Pending — waiting for Human Review Checkpoint 3.*
+- **Human feedback or decision:** _Pending — waiting for Human Review Checkpoint 3._
 - **Issues discovered & fixed during Phase 3/4:**
   - 3 integration test selector/mock failures on first run: `findByText` matched both the accessible `sr-only` `role="status"` live region and the visible `<h2>` heading (fixed to `findByRole('heading', ...)`), and `userEvent.setup()` overrode `navigator.clipboard` in jsdom (fixed by spying on `navigator.clipboard.writeText` after `userEvent.setup()`).
 - **Verification performed (automated):**
@@ -184,7 +184,7 @@ Truthful, chronological record of actual development instructions, AI-proposed d
   - Captured 7 genuine screenshots into `screenshots/` directly from `vite preview` serving `dist/` (visually spot-checked `01-initial-desktop.png`, `04-former-name-match.png`, `07-mobile-layout.png`).
   - Added `vercel.json` (static SPA rewrite + `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`).
   - Completed `README.md`, `docs/TEST_REPORT.md`, `docs/DEMO_SCRIPT.md`, and updated `docs/ARCHITECTURE.md`.
-- **Human feedback or decision:** *Pending — waiting for Human Review Checkpoint 4 (Final Submission Audit).*
+- **Human feedback or decision:** _Pending — waiting for Human Review Checkpoint 4 (Final Submission Audit)._
 - **Issues discovered & fixed during Phase 5:**
   - `npm run test` picked up Playwright's `tests/e2e/app.spec.ts` inside Vitest, causing 1 suite collection error. Fixed by adding `exclude: ['tests/e2e/**', 'node_modules/**', 'dist/**']` in `vite.config.ts`.
   - First screenshot run used `Start-Process npx` which exited before binding `127.0.0.1:4173`; reran cleanly against a managed Vite preview daemon and captured all 7 PNGs.
@@ -197,4 +197,34 @@ Truthful, chronological record of actual development instructions, AI-proposed d
   - `npm run build`: exited 0 (`dist/index.html` `0.64 kB`, CSS `26.17 kB / 6.26 kB gz`, JS `436.28 kB / 113.07 kB gz`).
   - Disclosed as not run: Lighthouse / `axe-core` scan (pending post-deployment); live Vercel deploy requires user GitHub/Vercel authorization.
 - **Actual outcome:** Repository is production-built, thoroughly tested, screenshot-verified, documented, and ready for final submission audit + manual Vercel deploy.
-- **Related Git commit:** Committed in `test: add Playwright E2E suite and fix Vitest config` and `docs: finalize README, test report, screenshots, and Vercel config`.
+- **Related Git commit:** `cac176e`, `0c7e797`
+
+---
+
+## Entry 8 — Checkpoint 4 Independent Evaluator Audit & Final Formatting
+
+- **Date and checkpoint:** 2026-12-29 — **Checkpoint 4 Review** (Final Submission Audit)
+- **User instruction:** "Act as an independent FileSure internship assignment evaluator. Audit the project against AI steering (35), system architecture (20), functionality (20), presentation (15) and design (10). Provide an evidence-based estimated score, identify remaining weaknesses, fix actionable issues, rerun validation and verify deployment. Do not fabricate results or award unsupported points."
+- **Audit findings:**
+  - Verified zero `dangerouslySetInnerHTML`, `console.log`, `TODO`, `FIXME`, `careers.filesure.in`, or `node:*` imports anywhere in `src/`.
+  - Verified `data/companies.csv` SHA-256 unchanged (`fad7d590ec092e0fd3c67a2cd499b39f7e7a84906cfc5357fde6277b1a572e09`).
+  - Visually inspected remaining 4 screenshots (`02`, `03`, `05`, `06`) — all 7 genuine screenshots now inspected.
+  - Verified all 22 relative links in `README.md` resolve (`True`).
+  - **Actionable issue 1:** `npm run format:check` had 24 Prettier style warnings (never run previously).
+  - **Actionable issue 2:** `Clear search` mobile touch target was `36px` tall (slightly below strict `44px` guideline).
+  - **External blocker (cannot fix without user auth):** No `git remote` configured and `vercel` CLI is not installed; live public deployment URL is therefore **unverified / not yet deployed**.
+  - **Minor non-blocking notes:** Static facet counts inside `<select>` show dataset-wide counts even while a query is active (standard, though dynamic counts could be a future polish); Lighthouse and `axe-core` were not run locally; untracked root duplicate `companies.csv` remains outside Git.
+- **Human feedback or decision:** Human requested final evaluator audit. Live deployment and final submission push remain pending human action.
+- **Changes implemented:**
+  - Added `.prettierignore` excluding immutable/generated files (`data/`, `src/data/`, `dist/`, `screenshots/`, `package-lock.json`).
+  - Bumped `Clear search` button touch target to `min-h-[44px] sm:min-h-[36px]` in `src/App.tsx`.
+  - Ran `npm run format` across codebase and docs.
+- **Verification performed (automated):**
+  - `npm run format:check`: **All matched files use Prettier code style!**
+  - `npm run typecheck`: exited 0.
+  - `npm run lint`: exited 0.
+  - `npm run test`: **50/50 passed** (`dataset`: 9, `search`: 30, `app`: 11).
+  - `npm run build`: exited 0 (`dist/index.html` 0.64 kB, CSS 26.23 kB / 6.27 kB gz, JS 436.31 kB / 113.08 kB gz).
+  - `npm run test:e2e`: **12/12 passed** (`desktop-chromium` + `mobile-chromium`, zero console errors, zero overflow at `320px`).
+- **Actual outcome:** All actionable local code/formatting/touch-target issues fixed; live deployment remains the single P0 item requiring human GitHub/Vercel authorization.
+- **Related Git commit:** Committed as `chore: format codebase, add prettierignore, and refine mobile touch target`.

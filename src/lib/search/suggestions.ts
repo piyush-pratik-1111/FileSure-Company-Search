@@ -15,7 +15,11 @@ export function generateSuggestions(
 ): SearchSuggestion[] {
   const queryNorm = normalizeName(rawQuery);
   const meaningfulTokens = queryNorm.coreTokens.filter((t) => !LEGAL_STOPWORDS.has(t));
-  if (queryNorm.core.length < 3 || meaningfulTokens.length === 0 || isIdentifierLikeQuery(rawQuery)) {
+  if (
+    queryNorm.core.length < 3 ||
+    meaningfulTokens.length === 0 ||
+    isIdentifierLikeQuery(rawQuery)
+  ) {
     return [];
   }
 

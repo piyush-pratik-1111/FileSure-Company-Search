@@ -15,7 +15,8 @@
     "test": "vitest run",
     "test:unit": "vitest run tests/unit",
     "test:integration": "vitest run tests/integration",
-    "test:e2e": "echo \"Playwright E2E tests will be configured in Phase 5.\"",
+    "test:e2e": "playwright test",
+    "capture:screenshots": "tsx scripts/capture-screenshots.ts",
     "benchmark": "tsx scripts/benchmark-search.ts"
   },
   "dependencies": {
@@ -27,6 +28,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.27.0",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.1.0",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.3.0",

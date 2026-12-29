@@ -84,3 +84,18 @@ All 6 specs passed on both `desktop-chromium` (`1440×900`) and `mobile-chromium
 - **Context-aware facet counts:** Updated `useCompanySearch.ts` to compute cross-filtered `stateFacetCounts` and `statusFacetCounts` from a single unfiltered search pass (e.g., searching `Manthan Logistics` shows `Karnataka (1)` instead of dataset-wide `(62)`).
 - **Duplicate root CSV removed:** Verified `companies.csv` and `data/companies.csv` shared identical SHA-256 (`FAD7D590EC092E0FD3C67A2CD499B39F7E7A84906CFC5357FDE6277B1A572E09`), then deleted the redundant root `companies.csv`.
 - **`.gitignore` hardened:** Added `*.tsbuildinfo`, `lighthouse-report*.json`, and `lighthouse-report*.html`.
+
+---
+
+## 7. Manual Verification / Human Acceptance Testing
+
+- **Date:** 2026-12-29
+- **Browser:** Brave (reported by user)
+- **Scope tested personally by the user:**
+  - Functionality testing
+  - Responsive design testing (`320px`, `375px`, `390px`, `768px`, `1024px`, `1440px`)
+  - UI/UX evaluation
+  - Keyboard navigation
+  - Browser behaviour testing
+- **Reported outcome:** Everything is working correctly; no issues encountered.
+- **Code changes requested:** None (documentation-only update recorded).

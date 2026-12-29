@@ -256,4 +256,22 @@ Truthful, chronological record of actual development instructions, AI-proposed d
   - Lighthouse Desktop (after): Perf `76*`, A11y **`100`**, Best Practices **`100`**, SEO **`100`**, CLS **`0`**, FCP/LCP `0.9 s`
   - \*Local Performance/TBT affected by Windows host CPU load (`Unattributable` 4.4s mobile / 0.7s desktop); re-run against live Vercel URL post-deploy.
 - **Actual outcome:** Repository is spotless, formatted, release-ready, and waiting only for GitHub push + Vercel import.
-- **Related Git commit:** `chore: complete accessibility, Lighthouse, and release readiness audit`
+- **Related Git commit:** `761a43d`
+
+---
+
+## Entry 10 — Human Acceptance Testing (Manual Verification on Brave Browser)
+
+- **Date and checkpoint:** 2026-12-29 — Final human acceptance testing (pre-publication)
+- **User instruction:** Reported personal completion of manual functionality testing, responsive design testing (`320px`, `375px`, `390px`, `768px`, `1024px`, `1440px`), UI/UX evaluation, keyboard navigation, and browser behaviour testing. Asked the assistant to confirm whether any issues were encountered before recording outcomes, and to avoid source-code changes unless issues were reported.
+- **Assistant follow-up:** Asked whether any issues were encountered across functionality, responsiveness, UI/UX, keyboard navigation, or browser behaviour, and confirmed no files were edited before receiving feedback.
+- **Human feedback or decision:** `"i used brave browser for testing and everything is working correctly"` — zero issues reported.
+- **Changes implemented:** Documentation only (`docs/AI_STEERING.md`, `docs/TEST_REPORT.md`, `PLAN.md`). Zero application source-code modifications or new features.
+- **Verification performed (manual — human):**
+  - Browser: **Brave**
+  - Functionality testing: Passed (reported working correctly)
+  - Responsive design testing (`320px`, `375px`, `390px`, `768px`, `1024px`, `1440px`): Passed (reported working correctly)
+  - UI/UX evaluation: Passed (reported working correctly)
+  - Keyboard navigation & browser behaviour testing: Passed (reported working correctly)
+- **Actual outcome:** Human acceptance testing passed with no reported defects. Repository is clean and ready for GitHub publishing and Vercel deployment.
+- **Related Git commit:** `docs: record human acceptance testing on Brave browser`

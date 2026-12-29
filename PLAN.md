@@ -84,6 +84,7 @@ Two-day execution plan organized sequentially with four mandatory human-review c
 - [x] Prepare `vercel.json` (static SPA routing + security headers; zero secrets required).
 - [x] Update `docs/AI_STEERING.md` truthfully.
 - [x] Final release engineering: `@axe-core/playwright` (`18/18` passing, `0` violations), Lighthouse (`100` A11y / `100` Best Practices / `100` SEO), cross-filtered facet counts, lazy engine init, duplicate root CSV removed, `.gitignore` hardened.
+- [x] Human acceptance testing completed manually on Brave browser (functionality, responsive `320px`–`1440px`, UI/UX, keyboard navigation, browser behaviour — zero issues reported).
 - [ ] Publish to GitHub & deploy to Vercel (manual step requiring user account authorization).
 - [x] Stop for **Human Review Checkpoint 4**.
 
@@ -91,4 +92,4 @@ Two-day execution plan organized sequentially with four mandatory human-review c
 
 ## Remaining Work / Open Questions
 
-- Checkpoint 1 review items: confirm schema/data model, project layout, preprocessing invariants, and dependency choices before starting Phase 2.
+- Push `main` to GitHub, import repository in Vercel, verify live URL, and run post-deploy Lighthouse/PageSpeed Insights check.

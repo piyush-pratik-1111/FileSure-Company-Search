@@ -156,12 +156,12 @@ export function CompanyCard({ result, sharedNameCount }: CompanyCardProps) {
         </div>
       )}
 
-      <dl className="mt-4 grid grid-cols-1 gap-3 border-t border-slate-100 pt-3.5 text-sm sm:grid-cols-2 lg:grid-cols-4">
-        <div className="sm:col-span-2 lg:col-span-1">
+      <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-slate-100 pt-3.5 text-sm lg:grid-cols-[1.65fr_1fr_0.9fr_0.95fr]">
+        <div className="col-span-2 lg:col-span-1">
           <dt className="text-[11px] font-medium tracking-wide text-slate-500 uppercase">
             Company Number (CIN)
           </dt>
-          <dd className="mt-0.5 flex flex-wrap items-center gap-1.5">
+          <dd className="mt-0.5 flex min-h-[28px] flex-wrap items-center gap-2">
             <span className="font-mono text-xs font-medium break-all text-slate-900 tabular-nums sm:text-[13px] lg:break-normal">
               {company.company_number}
             </span>
@@ -169,7 +169,7 @@ export function CompanyCard({ result, sharedNameCount }: CompanyCardProps) {
               type="button"
               onClick={handleCopyCin}
               aria-label={`Copy CIN ${company.company_number}`}
-              className={`inline-flex h-7 items-center gap-1 rounded-md border px-2 text-[11px] font-medium transition-colors ${
+              className={`inline-flex h-8 items-center gap-1 rounded-md border px-2 text-[11px] font-medium transition-colors sm:h-7 ${
                 copied
                   ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
                   : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900'
@@ -192,23 +192,25 @@ export function CompanyCard({ result, sharedNameCount }: CompanyCardProps) {
 
         <div>
           <dt className="text-[11px] font-medium tracking-wide text-slate-500 uppercase">State</dt>
-          <dd className="mt-0.5 text-[13px] text-slate-900">{company.state}</dd>
+          <dd className="mt-0.5 flex min-h-[28px] items-center text-[13px] text-slate-900">
+            {company.state}
+          </dd>
         </div>
 
         <div>
           <dt className="text-[11px] font-medium tracking-wide text-slate-500 uppercase">
             Incorporated
           </dt>
-          <dd className="mt-0.5 text-[13px] text-slate-900 tabular-nums">
+          <dd className="mt-0.5 flex min-h-[28px] items-center text-[13px] text-slate-900 tabular-nums">
             {formatIsoDate(company.incorporated)}
           </dd>
         </div>
 
-        <div>
+        <div className="col-span-2 sm:col-span-1">
           <dt className="text-[11px] font-medium tracking-wide text-slate-500 uppercase">
             Paid-up Capital
           </dt>
-          <dd className="mt-0.5 text-[13px] font-medium text-slate-900 tabular-nums">
+          <dd className="mt-0.5 flex min-h-[28px] items-center text-[13px] font-medium text-slate-900 tabular-nums">
             {formatInr(company.paid_up_capital_inr)}
           </dd>
         </div>

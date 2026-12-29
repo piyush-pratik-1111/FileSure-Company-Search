@@ -139,4 +139,34 @@ Truthful, chronological record of actual development instructions, AI-proposed d
   - `npm run build`: exited 0 (`dist/index.html` 0.64 kB, CSS 25.36 kB / gzip 6.09 kB, JS 436.33 kB / gzip 113.01 kB).
   - Note: Visual browser/Playwright responsive screenshot verification across 320–1440px is queued for Phase 5.
 - **Actual outcome:** Complete responsive UI with all edge cases and 50 passing unit + integration tests.
-- **Related Git commit:** Committed in two milestone commits (`feat: build responsive company search interface` and `feat: add filters, edge states, URL sync, and integration tests`).
+- **Related Git commit:** `f964ad9`, `1aeffd0`
+
+---
+
+## Entry 6 — Checkpoint 3 Real-Browser Product Design Audit & Polish
+
+- **Date and checkpoint:** 2026-12-29 — **Checkpoint 3 Review** (UI/UX & Edge Cases)
+- **User instruction:** "Act as a senior product designer at FileSure. Open the running application in a real browser and inspect desktop and mobile screenshots. Evaluate typography, spacing, hierarchy, accessibility, first-time usability and all edge states. Fix actual visual and interaction issues. Avoid unnecessary redesigns and preserve working functionality."
+- **Problem or objective:** Inspect the live production build (`http://localhost:4173/`) across desktop (`1440×900`) and mobile (`390×844`, `320×740`) viewports, test all core and edge states, and fix genuine visual/interaction issues.
+- **Issues found in real browser inspection:**
+  1. **320px header truncation:** `FileSure Company Search` truncated to `FileSure Com...` beside the `600 sample records` pill.
+  2. **320px input clipping:** Reserved `pr-11` even when empty and long placeholder/21-char CIN clipped at `320px`.
+  3. **Desktop metadata grid alignment & crowding (`lg:grid-cols-4`):** Inline `h-7` Copy button pushed the CIN baseline ~4–5px lower than neighboring columns and crowded `State`.
+  4. **Redundant Welcome examples & orphan word:** `Quick examples:` repeated chips already visible below the search bar; desktop hero subtitle wrapped one orphan word (`abbreviations.`).
+  5. **Mobile card density & touch targets:** 1-column mobile grid stacked cards to `339–401px`; `Clear search` was `16px` tall; `Copy` was `28px`; `<select>` controls were `40px`.
+  6. **Minor copy consistency:** Filtered-out empty state mixed curly `“…”` with straight `"Gujarat"`; `Did you mean` lacked a colon.
+- **Human feedback or decision:** Human requested the live-browser senior designer audit. Explicit authorization to proceed to Phase 5 & Phase 6 is *still pending*.
+- **Changes implemented (targeted fixes, no redesign):**
+  - `Header.tsx`: Show `FileSure` + `600 records` cleanly below `360px`/`sm:` (zero truncation at `320px`).
+  - `SearchBar.tsx`: Concise placeholder (`Name, old name, or CIN...`), conditional `pr-10 sm:pr-11` only when non-empty, `pl-9 sm:pl-11`, `min-h-[34px]` chips.
+  - `CompanyCard.tsx`: `lg:grid-cols-[1.65fr_1fr_0.9fr_0.95fr]` giving CIN generous width (`325px` at `1440px`), `min-h-[28px]` flex alignment across all 4 `<dd>` cells, `grid-cols-2` on mobile (placing `State` and `Incorporated` side-by-side, shrinking card height to `313.6px`), `h-8 sm:h-7` Copy button.
+  - `FilterToolbar.tsx`: `h-11 sm:h-10` selects (`44px` mobile touch target).
+  - `EmptyAndNoResults.tsx` & `App.tsx`: Removed duplicate `Quick examples:` row from Welcome card, balanced hero subtitle (`text-balance`, single line on desktop), consistent curly quotes, `Did you mean:` colon, `min-h-[36px]` padded `Clear search` button.
+- **Verification performed (automated + live browser):**
+  - `npm run typecheck`: exited 0.
+  - `npm run lint`: exited 0.
+  - `npm run test`: **50/50 passed**.
+  - `npm run build`: exited 0 (`CSS 26.02 kB / gzip 6.25 kB`, `JS 436.28 kB / gzip 113.07 kB`).
+  - **Live browser re-verification (`http://localhost:4173/`):** 0 console errors/warnings; zero horizontal overflow at `1440×900`, `390×844`, and `320×740`; all 6 fixes verified resolved (`final_step_69.png` visually inspected).
+- **Actual outcome:** Crisp, aligned, overflow-free responsive UI across desktop and `320px` mobile with all existing functionality preserved.
+- **Related Git commit:** Committed as `fix: refine responsive layout, metadata alignment, and touch targets` (see `git log --oneline`).

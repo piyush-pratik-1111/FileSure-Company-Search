@@ -48,7 +48,7 @@ export function FilterToolbar({
               id="filter-state"
               value={selectedState ?? ''}
               onChange={(event) => onStateChange(event.target.value || null)}
-              className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 transition-colors hover:border-slate-400 focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15 focus:outline-none"
+              className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 transition-colors hover:border-slate-400 focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15 focus:outline-none sm:h-10"
             >
               <option value="">All states</option>
               {states.map((state) => (
@@ -67,7 +67,7 @@ export function FilterToolbar({
               id="filter-status"
               value={selectedStatus ?? ''}
               onChange={(event) => onStatusChange(event.target.value || null)}
-              className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 transition-colors hover:border-slate-400 focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15 focus:outline-none"
+              className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 transition-colors hover:border-slate-400 focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15 focus:outline-none sm:h-10"
             >
               <option value="">All statuses</option>
               {statuses.map((status) => (
@@ -86,7 +86,7 @@ export function FilterToolbar({
               id="sort-mode"
               value={isEmptyQuery && sortMode === 'relevance' ? 'name_asc' : sortMode}
               onChange={(event) => onSortChange(event.target.value as SortMode)}
-              className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 transition-colors hover:border-slate-400 focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15 focus:outline-none"
+              className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 transition-colors hover:border-slate-400 focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15 focus:outline-none sm:h-10"
             >
               {!isEmptyQuery && <option value="relevance">Most relevant</option>}
               <option value="name_asc">Name (A–Z)</option>

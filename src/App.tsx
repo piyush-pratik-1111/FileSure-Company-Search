@@ -74,9 +74,9 @@ function App() {
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px]">
             Search Indian companies
           </h1>
-          <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-600">
-            Find companies by registered name, former name, or CIN — even with spelling mistakes or
-            legal suffix abbreviations.
+          <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-balance text-slate-600">
+            Look up companies by registered name, former name, or CIN — including typos and common
+            abbreviations.
           </p>
         </div>
 
@@ -117,8 +117,6 @@ function App() {
             <WelcomeState
               totalRecords={meta.totalRecords}
               withOldName={meta.withOldName}
-              examples={EXAMPLE_QUERIES}
-              onTryExample={submitQuery}
               onBrowseAll={browseAll}
             />
           ) : response.isInvalidQuery ? (
@@ -163,7 +161,7 @@ function App() {
                   <button
                     type="button"
                     onClick={clearQuery}
-                    className="text-xs font-medium text-teal-800 hover:underline"
+                    className="-mr-2 inline-flex min-h-[36px] items-center rounded-md px-2 text-xs font-medium text-teal-800 transition-colors hover:bg-teal-50 hover:underline"
                   >
                     Clear search
                   </button>

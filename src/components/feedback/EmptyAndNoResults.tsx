@@ -1,22 +1,13 @@
 import { Building2, FilterX, Hash, History, SearchX, Sparkles } from 'lucide-react';
-import type { ExampleQuery } from '../../hooks/useCompanySearch.ts';
 import type { SearchSuggestion } from '../../lib/search/index.ts';
 
 interface WelcomeStateProps {
   totalRecords: number;
   withOldName: number;
-  examples: readonly ExampleQuery[];
-  onTryExample: (query: string) => void;
   onBrowseAll: () => void;
 }
 
-export function WelcomeState({
-  totalRecords,
-  withOldName,
-  examples,
-  onTryExample,
-  onBrowseAll,
-}: WelcomeStateProps) {
+export function WelcomeState({ totalRecords, withOldName, onBrowseAll }: WelcomeStateProps) {
   return (
     <section
       aria-label="Search guide"
@@ -35,7 +26,7 @@ export function WelcomeState({
         <button
           type="button"
           onClick={onBrowseAll}
-          className="inline-flex h-10 shrink-0 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-800 transition-colors hover:border-teal-600 hover:bg-teal-50/60 hover:text-teal-900"
+          className="inline-flex h-11 shrink-0 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-800 transition-colors hover:border-teal-600 hover:bg-teal-50/60 hover:text-teal-900 sm:h-10"
         >
           Browse all {totalRecords}
         </button>
@@ -74,20 +65,6 @@ export function WelcomeState({
             near-misses.
           </p>
         </div>
-      </div>
-
-      <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4 text-xs text-slate-500">
-        <span>Quick examples:</span>
-        {examples.slice(0, 3).map((ex) => (
-          <button
-            key={ex.query}
-            type="button"
-            onClick={() => onTryExample(ex.query)}
-            className="rounded-md bg-slate-100 px-2 py-1 font-medium text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-900"
-          >
-            {ex.label} <span className="font-normal text-slate-500">· {ex.hint}</span>
-          </button>
-        ))}
       </div>
     </section>
   );
@@ -163,8 +140,8 @@ export function NoResultsState({
 
   if (isFilteredOut) {
     const activeFilterText = [
-      selectedState ? `state "${selectedState}"` : null,
-      selectedStatus ? `status "${selectedStatus}"` : null,
+      selectedState ? `state \u201C${selectedState}\u201D` : null,
+      selectedStatus ? `status \u201C${selectedStatus}\u201D` : null,
     ]
       .filter(Boolean)
       .join(' and ');
@@ -228,7 +205,7 @@ export function NoResultsState({
         <div className="mx-auto mt-5 max-w-md rounded-lg border border-teal-200 bg-teal-50/50 p-3.5 text-left">
           <p className="flex items-center gap-1.5 text-xs font-medium text-teal-900">
             <Sparkles className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
-            Did you mean
+            Did you mean:
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
             {suggestions.map((suggestion) => (

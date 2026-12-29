@@ -45,7 +45,7 @@ export function SearchBar({
         <div className="flex flex-col gap-2 sm:flex-row">
           <div className="relative flex-1">
             <Search
-              className="pointer-events-none absolute top-1/2 left-3.5 h-5 w-5 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400 sm:left-3.5 sm:h-5 sm:w-5"
               aria-hidden="true"
             />
             <input
@@ -58,13 +58,15 @@ export function SearchBar({
               spellCheck={false}
               value={value}
               onChange={(event) => onChange(event.target.value)}
-              placeholder="Search by name, old name, or CIN..."
+              placeholder="Name, old name, or CIN..."
               aria-describedby={
                 truncatedOriginalLength !== null
                   ? 'search-truncation-notice'
                   : 'search-input-hint'
               }
-              className="h-12 w-full rounded-lg border border-slate-300 bg-white pr-11 pl-11 text-base text-slate-900 shadow-xs transition-colors placeholder:text-slate-400 hover:border-slate-400 focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15 focus:outline-none sm:text-[15px]"
+              className={`h-12 w-full rounded-lg border border-slate-300 bg-white pl-9 text-sm text-slate-900 shadow-xs transition-colors placeholder:text-slate-400 hover:border-slate-400 focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15 focus:outline-none sm:pl-11 sm:text-[15px] ${
+                value.length > 0 ? 'pr-10 sm:pr-11' : 'pr-3'
+              }`}
             />
             {value.length > 0 && (
               <button
@@ -122,7 +124,7 @@ export function SearchBar({
             key={example.query}
             type="button"
             onClick={() => onSubmit(example.query)}
-            className="inline-flex min-h-[32px] max-w-full items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-slate-700 transition-colors hover:border-teal-600 hover:bg-teal-50/60 hover:text-teal-900"
+            className="inline-flex min-h-[34px] max-w-full items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-slate-700 transition-colors hover:border-teal-600 hover:bg-teal-50/60 hover:text-teal-900"
           >
             <span className="truncate font-medium">{example.label}</span>
           </button>

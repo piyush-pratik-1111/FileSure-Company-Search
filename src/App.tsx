@@ -1,49 +1,201 @@
-import datasetMeta from './data/dataset-meta.json';
+import { CompanyCard } from './components/company/CompanyCard.tsx';
+import {
+  InvalidQueryState,
+  NoResultsState,
+  WelcomeState,
+} from './components/feedback/EmptyAndNoResults.tsx';
+import { FilterToolbar } from './components/filters/FilterToolbar.tsx';
+import { Footer } from './components/layout/Footer.tsx';
+import { Header } from './components/layout/Header.tsx';
+import { SearchBar } from './components/search/SearchBar.tsx';
+import { Pagination } from './components/ui/Pagination.tsx';
+import { EXAMPLE_QUERIES, useCompanySearch } from './hooks/useCompanySearch.ts';
 
-/**
- * Phase 1 foundation shell verifying the build pipeline and preprocessed dataset.
- * The search engine is implemented in Phase 2 and the full UI in Phase 3.
- */
 function App() {
+  const {
+    meta,
+    states,
+    statuses,
+    maxQueryLength,
+    inputValue,
+    inputTruncatedLength,
+    stateFilter,
+    statusFilter,
+    sortMode,
+    hasActiveFilters,
+    showInitialWelcome,
+    response,
+    paginatedResults,
+    duplicateNameCounts,
+    currentPage,
+    totalPages,
+    pageSize,
+    setCurrentPage,
+    handleInputChange,
+    submitQuery,
+    clearQuery,
+    updateStateFilter,
+    updateStatusFilter,
+    clearFilters,
+    updateSortMode,
+    browseAll,
+  } = useCompanySearch();
+
+  const totalResults = response.results.length;
+  const resetHome = () => {
+    clearQuery();
+    clearFilters();
+    updateSortMode('relevance');
+  };
+
+  const statusAnnouncement = showInitialWelcome
+    ? `Ready to search ${meta.totalRecords} sample companies.`
+    : response.isInvalidQuery
+      ? 'No searchable letters or numbers found in your query.'
+      : totalResults === 0
+        ? response.unfilteredTotal > 0
+          ? `${response.unfilteredTotal} matching companies hidden by active filters.`
+          : `No matching companies found for ${response.query}.`
+        : `${totalResults} ${totalResults === 1 ? 'company' : 'companies'} found${response.query ? ` for ${response.query}` : ''}.`;
+
   return (
-    <main className="mx-auto flex min-h-screen max-w-3xl flex-col justify-center px-4 py-12">
-      <div className="rounded-xl border border-slate-200 bg-white p-8 shadow-xs">
-        <p className="text-xs font-semibold tracking-wider text-teal-700 uppercase">
-          FileSure Company Search — Foundation
+    <div className="flex min-h-screen flex-col bg-[#f8fafc] text-slate-900">
+      <a
+        href="#company-search-input"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-[#0f2744] focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+      >
+        Skip to search input
+      </a>
+
+      <Header totalRecords={meta.totalRecords} onResetHome={resetHome} />
+
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+        <div className="mb-5">
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px]">
+            Search Indian companies
+          </h1>
+          <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-600">
+            Find companies by registered name, former name, or CIN — even with spelling mistakes or
+            legal suffix abbreviations.
+          </p>
+        </div>
+
+        <SearchBar
+          value={inputValue}
+          maxLength={maxQueryLength}
+          truncatedOriginalLength={inputTruncatedLength}
+          examples={EXAMPLE_QUERIES}
+          onChange={handleInputChange}
+          onSubmit={submitQuery}
+          onClear={clearQuery}
+        />
+
+        <div className="mt-5">
+          <FilterToolbar
+            states={states}
+            statuses={statuses}
+            stateCounts={meta.stateCounts}
+            statusCounts={meta.statusCounts}
+            selectedState={stateFilter}
+            selectedStatus={statusFilter}
+            sortMode={sortMode}
+            isEmptyQuery={response.isEmptyQuery}
+            onStateChange={updateStateFilter}
+            onStatusChange={updateStatusFilter}
+            onSortChange={updateSortMode}
+            onClearFilters={clearFilters}
+          />
+        </div>
+
+        {/* Polite screen-reader live region for dynamic search count updates */}
+        <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+          {statusAnnouncement}
         </p>
-        <h1 className="mt-2 text-2xl font-semibold text-slate-900">
-          Dataset &amp; Project Foundation Ready
-        </h1>
-        <p className="mt-3 text-sm leading-relaxed text-slate-600">
-          Phase 1 scaffolding is complete. Search engine implementation begins in Phase 2 after
-          Checkpoint 1 architecture review.
-        </p>
-        <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-slate-200 pt-6 text-sm sm:grid-cols-4">
-          <div>
-            <dt className="text-slate-500">Companies</dt>
-            <dd className="mt-1 text-lg font-semibold text-slate-900">
-              {datasetMeta.totalRecords}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-slate-500">Former names</dt>
-            <dd className="mt-1 text-lg font-semibold text-slate-900">{datasetMeta.withOldName}</dd>
-          </div>
-          <div>
-            <dt className="text-slate-500">States</dt>
-            <dd className="mt-1 text-lg font-semibold text-slate-900">
-              {datasetMeta.states.length}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-slate-500">Statuses</dt>
-            <dd className="mt-1 text-lg font-semibold text-slate-900">
-              {datasetMeta.statuses.length}
-            </dd>
-          </div>
-        </dl>
-      </div>
-    </main>
+
+        <div className="mt-6">
+          {showInitialWelcome ? (
+            <WelcomeState
+              totalRecords={meta.totalRecords}
+              withOldName={meta.withOldName}
+              examples={EXAMPLE_QUERIES}
+              onTryExample={submitQuery}
+              onBrowseAll={browseAll}
+            />
+          ) : response.isInvalidQuery ? (
+            <InvalidQueryState
+              query={response.query}
+              onClearQuery={clearQuery}
+              onBrowseAll={browseAll}
+            />
+          ) : totalResults === 0 ? (
+            <NoResultsState
+              query={response.query}
+              unfilteredTotal={response.unfilteredTotal}
+              selectedState={stateFilter}
+              selectedStatus={statusFilter}
+              suggestions={response.suggestions}
+              onClearFilters={clearFilters}
+              onClearQuery={clearQuery}
+              onSelectSuggestion={submitQuery}
+              onBrowseAll={browseAll}
+            />
+          ) : (
+            <section aria-labelledby="results-heading">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <h2
+                  id="results-heading"
+                  className="scroll-mt-4 text-sm font-medium text-slate-700 tabular-nums"
+                >
+                  <strong className="font-semibold text-slate-900">{totalResults}</strong>{' '}
+                  {totalResults === 1 ? 'company' : 'companies'}
+                  {response.query ? (
+                    <>
+                      {' '}
+                      matching <span className="font-medium text-slate-900">&ldquo;{response.query}&rdquo;</span>
+                    </>
+                  ) : hasActiveFilters ? (
+                    ' matching selected filters'
+                  ) : (
+                    ' in sample dataset'
+                  )}
+                </h2>
+                {response.query && (
+                  <button
+                    type="button"
+                    onClick={clearQuery}
+                    className="text-xs font-medium text-teal-800 hover:underline"
+                  >
+                    Clear search
+                  </button>
+                )}
+              </div>
+
+              <ul className="space-y-3" aria-label="Search results">
+                {paginatedResults.map((result) => {
+                  const sharedCount =
+                    duplicateNameCounts.get(result.company.name.toLowerCase()) ?? 1;
+                  return (
+                    <li key={result.company.company_number}>
+                      <CompanyCard result={result} sharedNameCount={sharedCount} />
+                    </li>
+                  );
+                })}
+              </ul>
+
+              <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                totalResults={totalResults}
+                pageSize={pageSize}
+                onPageChange={setCurrentPage}
+              />
+            </section>
+          )}
+        </div>
+      </main>
+
+      <Footer />
+    </div>
   );
 }
 

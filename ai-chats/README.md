@@ -6,7 +6,7 @@ used during the development of FileSure Company Search.
 ## Readable Conversation History
 
 The original transcripts have also been split into smaller
-plain-text files to avoid GitHub rendering limitations.
+Markdown files to avoid GitHub rendering limitations.
 
 - [Read ChatGPT conversation](./readable-transcripts/chatgpt/)
 - [Read Antigravity conversation](./readable-transcripts/antigravity/)
@@ -28,3 +28,4 @@ rewritten or selectively omitted during splitting.
 
 SHA-256 verification confirmed that the combined parts
 match their respective original exports exactly.
+
